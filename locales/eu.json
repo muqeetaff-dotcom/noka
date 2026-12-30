@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Pausatu animazioa",
+    "play_hero_animation": "Erreproduzitu animazioa",
     "account": "Kontua",
     "active_filters": "Iragazki aktiboak:",
     "cart": "Saskia",

@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Pausar a animación",
+    "play_hero_animation": "Reproducir a animación",
     "account": "Conta",
     "active_filters": "Filtros activos:",
     "cart": "Carro",

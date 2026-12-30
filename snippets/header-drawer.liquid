@@ -1,6 +1,7 @@
 {%- doc -%}
   Renders a header drawer menu triggered by the top details element.
 
+  @param {string} [additional_items] - Additional top-level list items from the header menu.
   @param {object} linklist - The linklist to render
   @param {string} [class] - Additional classes to add to the drawer
   @param {string} [data_header_drawer_type] - The type of header drawer to render
@@ -587,6 +588,7 @@
               </li>
             {%- endfor -%}
           {% endif %}
+          {{ additional_items }}
         </ul>
       </nav>
       <div

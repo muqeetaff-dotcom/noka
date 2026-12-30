@@ -29,6 +29,8 @@
     "slider_label": "Kliznik"
   },
   "accessibility": {
+    "play_hero_animation": "Pokreni animaciju",
+    "pause_hero_animation": "Pauziraj animaciju",
     "play_model": "Reproduciraj 3D model",
     "play_video": "Reproduciraj videozapis",
     "unit_price": "Jedinična cijena",

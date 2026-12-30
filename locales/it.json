@@ -29,6 +29,8 @@
     "slider_label": "Cursore"
   },
   "accessibility": {
+    "pause_hero_animation": "Metti in pausa l’animazione",
+    "play_hero_animation": "Riproduci l’animazione",
     "play_model": "Riproduci modello 3D",
     "play_video": "Riproduci video",
     "unit_price": "Prezzo unitario",

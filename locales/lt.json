@@ -29,6 +29,8 @@
     "slider_label": "Slankiklis"
   },
   "accessibility": {
+    "play_hero_animation": "Leisti animaciją",
+    "pause_hero_animation": "Pristabdyti animaciją",
     "play_model": "Paleisti 3D modelį",
     "play_video": "Paleisti vaizdo įrašą",
     "unit_price": "Vieneto kaina",

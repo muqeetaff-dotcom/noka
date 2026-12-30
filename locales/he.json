@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "השהיית הנפשה",
+    "play_hero_animation": "הפעלת הנפשה",
     "account": "חשבון",
     "active_filters": "מסננים פעילים:",
     "cart": "סל",

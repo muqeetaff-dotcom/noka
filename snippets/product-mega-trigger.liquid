@@ -1,0 +1,91 @@
+{% doc %}
+  Renders a product menu launcher with a navigation fallback.
+  @param {string} panel_id
+  @param {string} label
+  @param {string} fallback_url
+  @param {boolean} [replaces_link] - Whether to retain this destination inside the product menu.
+  @param {boolean} [drawer]
+  @example
+  {% render 'product-mega-trigger', panel_id: panel_id, label: label, fallback_url: link.url %}
+{% enddoc %}
+<a
+  href="{{ fallback_url | escape }}"
+  class="product-mega-trigger {% if drawer %}menu-drawer__menu-item menu-drawer__menu-item--mainlist{% else %}menu-list__link{% endif %}"
+  data-product-mega-trigger="{{ panel_id | escape }}"
+  {% if replaces_link %}data-pm-original{% endif %}
+>
+  <span>{{ label | escape }}</span>
+  <span class="product-mega-trigger__icon" aria-hidden="true"></span>
+</a>
+
+{% stylesheet %}
+  .product-mega-trigger {
+    gap: 0.6em;
+    align-items: center;
+  }
+
+  .product-mega-trigger.menu-list__link {
+    flex-direction: row;
+    min-block-size: 44px;
+    padding-inline: var(--padding-md);
+    border-radius: var(--style-border-radius-buttons-primary);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+    transition: background-color var(--animation-speed) var(--animation-easing);
+  }
+
+  .product-mega-trigger.menu-list__link:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .product-mega-trigger.menu-list__link[aria-expanded='true'] {
+    background: var(--pm-trigger-active, var(--cart-bubble-background, var(--color-primary-button-background)));
+    color: var(--pm-trigger-text, var(--cart-bubble-text, var(--color-primary-button-text)));
+  }
+
+  .product-mega-trigger__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 1em;
+    aspect-ratio: 1;
+  }
+
+  .product-mega-trigger__icon::before,
+  .product-mega-trigger__icon::after {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: 2px;
+    background: currentColor;
+  }
+
+  .product-mega-trigger__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .product-mega-trigger__icon,
+  .product-mega-trigger__icon::after {
+    transition: transform var(--animation-speed) var(--animation-easing);
+  }
+
+  .product-mega-trigger[aria-expanded='true'] .product-mega-trigger__icon {
+    transform: rotate(45deg);
+  }
+
+  .product-mega-trigger:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  .product-mega-trigger[data-pm-motion='false'],
+  .product-mega-trigger[data-pm-motion='false'] .product-mega-trigger__icon {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-mega-trigger,
+    .product-mega-trigger__icon {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

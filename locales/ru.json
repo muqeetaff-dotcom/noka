@@ -29,6 +29,8 @@
     "slider_label": "Ползунок"
   },
   "accessibility": {
+    "play_hero_animation": "Воспроизвести анимацию",
+    "pause_hero_animation": "Приостановить анимацию",
     "play_model": "Открыть объемную модель",
     "play_video": "Воспроизвести видео",
     "unit_price": "Цена за единицу",

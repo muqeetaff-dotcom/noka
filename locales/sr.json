@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Паузирај анимацију",
+    "play_hero_animation": "Покрени анимацију",
     "account": "Nalog",
     "active_filters": "Aktivni filteri:",
     "cart": "Korpa",

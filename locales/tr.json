@@ -29,6 +29,8 @@
     "slider_label": "Kaydırıcı"
   },
   "accessibility": {
+    "pause_hero_animation": "Animasyonu duraklat",
+    "play_hero_animation": "Animasyonu oynat",
     "play_model": "3B modeli oynat",
     "play_video": "Videoyu oynat",
     "unit_price": "Birim fiyatı",

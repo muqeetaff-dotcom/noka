@@ -29,6 +29,8 @@
     "slider_label": "Плъзгач"
   },
   "accessibility": {
+    "play_hero_animation": "Възпроизвеждане на анимацията",
+    "pause_hero_animation": "Поставяне на анимацията на пауза",
     "play_model": "Възпроизвеждане на 3D модел",
     "play_video": "Възпроизвеждане на видеоклип",
     "unit_price": "Единична цена",

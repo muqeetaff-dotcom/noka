@@ -29,6 +29,8 @@
     "slider_label": "Carrusel"
   },
   "accessibility": {
+    "pause_hero_animation": "Pausar animación",
+    "play_hero_animation": "Reproducir animación",
     "play_model": "Reproducir el modelo 3D",
     "play_video": "Reproducir el video",
     "unit_price": "Precio unitario",

@@ -29,6 +29,8 @@
     "slider_label": "Glidefelt"
   },
   "accessibility": {
+    "pause_hero_animation": "Sett animasjonen på pause",
+    "play_hero_animation": "Spill av animasjon",
     "play_model": "Spill av 3D-modell",
     "play_video": "Spill av video",
     "unit_price": "Enhetspris",

@@ -29,6 +29,8 @@
     "slider_label": "Suwak"
   },
   "accessibility": {
+    "pause_hero_animation": "Wstrzymaj animację",
+    "play_hero_animation": "Odtwórz animację",
     "play_model": "Odtwórz model 3D",
     "play_video": "Odtwórz film",
     "unit_price": "Cena jednostkowa",

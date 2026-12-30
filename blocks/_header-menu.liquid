@@ -4,15 +4,59 @@
 
   @param {string} [variant] - What version of the menu to render. Defaults to header menu.
   @param {string} [transparent] - Show a transparent menu
+
+  @example
+  {% content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'subscription' %}
 {%- enddoc -%}
 
 {% liquid
   assign block_settings = block.settings
+  assign mega_categories = block_settings.product_mega_categories
+  assign mega_links = mega_categories.links
+  assign mega_label = block_settings.product_mega_trigger | strip
+  assign mega_id = 'ProductMega-' | append: section.id
+  assign mega_enabled = false
+  if block_settings.product_mega_enabled and mega_label != blank
+    if mega_categories == blank
+      assign mega_label_key = mega_label | handleize
+      assign shop_link = block_settings.menu.links | find: 'handle', mega_label_key
+      assign mega_links = shop_link.links | default: block_settings.menu.links
+    endif
+    if mega_links != blank
+      assign mega_enabled = true
+    endif
+  endif
   assign effective_submenu_color = block_settings.background_color | default: settings.page_background_color
 %}
 
 {% case variant %}
+  {% when 'product_mega' %}
+    {% if mega_enabled %}
+      {% content_for 'block', type: '_product-mega-menu', id: 'product-mega-menu', category_links: mega_links, panel_id: mega_id, trigger_label: mega_label %}
+    {% endif %}
+
+  {% when 'subscription' %}
+    {% if block_settings.subscription_url != blank and block_settings.subscription_label != blank %}
+      <a class="header__subscription header-actions__text-style" href="{{ block_settings.subscription_url | escape }}">
+        {{- block_settings.subscription_label | escape -}}
+      </a>
+    {% endif %}
+
   {% when 'mobile' %}
+    {% capture additional_items %}
+      {% if mega_enabled %}
+        <li class="menu-drawer__list-item--flat">
+          {% render 'product-mega-trigger', panel_id: mega_id, label: mega_label, fallback_url: mega_links.first.url, drawer: true %}
+        </li>
+      {% endif %}
+      {% if section.settings.floating_header and block_settings.subscription_url != blank and block_settings.subscription_label != blank %}
+        <li class="menu-drawer__list-item--flat">
+          <a href="{{ block_settings.subscription_url | escape }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist">
+            <span class="menu-drawer__menu-item-text wrap-text">{{ block_settings.subscription_label | escape }}</span>
+          </a>
+        </li>
+      {% endif %}
+    {% endcapture %}
     <div
       class="header__drawer"
       ref="headerDrawerContainer"
@@ -21,6 +65,7 @@
     >
       {% render 'header-drawer',
         linklist: block_settings.menu,
+        additional_items: additional_items,
         data_header_drawer_type: 'mobile-drawer',
         block: block,
         section: section
@@ -93,7 +138,26 @@
     %}
 
     {% capture children %}
+      {% assign mega_rendered = false %}
+      {% assign mega_label_key = mega_label | handleize %}
       {% for link in block_settings.menu.links %}
+        {% if mega_enabled and mega_rendered == false and link.handle == mega_label_key %}
+          {% assign mega_rendered = true %}
+          <li class="menu-list__list-item">
+            {% render 'product-mega-trigger', panel_id: mega_id, label: link.title, fallback_url: link.url, replaces_link: true %}
+            {% if link.links != blank %}
+              <template data-pm-original-links>
+                {% for child in link.links %}
+                  <a href="{{ child.url | escape }}">{{ child.title | escape }}</a>
+                  {% for descendant in child.links %}
+                    <a href="{{ descendant.url | escape }}">{{ descendant.title | escape }}</a>
+                  {% endfor %}
+                {% endfor %}
+              </template>
+            {% endif %}
+          </li>
+          {% continue %}
+        {% endif %}
         <li
           class="menu-list__list-item"
           on:blur="/deactivate"
@@ -188,10 +252,16 @@
           <span class="menu-list__link-title">{{ 'actions.more' | t }}</span>
         </button>
       </li>
+      {% if mega_enabled and mega_rendered == false %}
+        <li class="menu-list__list-item">
+          {% render 'product-mega-trigger', panel_id: mega_id, label: mega_label, fallback_url: mega_links.first.url %}
+        </li>
+      {% endif %}
     {% endcapture %}
 
     <header-menu
       ref="headerMenu"
+      style="--floating-navigation-gap: {{ block_settings.navigation_gap }}px;"
       class="header-menu"
       {{ block.shopify_attributes }}
       data-hydration-key="header-menu"
@@ -223,11 +293,13 @@
     </header-menu>
 {% endcase %}
 
-{% style %}
-  .header__underlay {
-    --color-submenu: rgb({{effective_submenu_color.rgb}});
-  }
-{% endstyle %}
+{% if variant == blank %}
+  {% style %}
+    .header__underlay {
+      --color-submenu: rgb({{ effective_submenu_color.rgb }});
+    }
+  {% endstyle %}
+{% endif %}
 {% stylesheet %}
   .header__drawer {
     --header-drawer-min-height: 60px;
@@ -938,6 +1010,84 @@
   .menu-list__list-item:not(:has([aria-expanded='true'])) > .menu-list__submenu product-component {
     display: none;
   }
+
+  .header--floating .header-menu {
+    .overflow-menu::part(list) {
+      gap: var(--floating-navigation-gap);
+      margin-inline: 0;
+    }
+
+    .menu-list__list-item:not([slot='overflow']) {
+      min-block-size: var(--floating-control);
+
+      .menu-list__link-title {
+        padding-inline: 0;
+      }
+
+      .menu-list__trigger {
+        align-items: center;
+        padding-inline-start: var(--padding-lg);
+        border-radius: max(0px, calc(var(--floating-radius) - var(--floating-pad)));
+        background: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+        box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / var(--opacity-5));
+        transition: background-color var(--animation-speed) var(--animation-easing);
+      }
+
+      .menu-list__trigger:is(:hover, :focus-within, :has([aria-expanded='true'])) {
+        background: rgb(var(--color-foreground-rgb) / var(--opacity-10));
+      }
+
+      .menu-list__disclosure {
+        position: static;
+        background: transparent;
+        width: 36px;
+        height: 100%;
+        padding: 0;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+      }
+
+      .menu-list__disclosure-icon {
+        display: none;
+      }
+
+      .menu-list__disclosure::before,
+      .menu-list__disclosure::after {
+        content: '';
+        position: absolute;
+        width: 16px;
+        height: 2px;
+        background: currentColor;
+        transition: transform var(--animation-speed) var(--ease-out-cubic);
+      }
+
+      .menu-list__disclosure::after {
+        transform: rotate(90deg);
+      }
+
+      .menu-list__disclosure[aria-expanded='true']::after {
+        transform: rotate(180deg);
+      }
+    }
+
+    .menu-list__list-item:not([slot='overflow']) > .menu-list__submenu,
+    .overflow-menu::part(overflow) {
+      transition: clip-path var(--submenu-animation-speed) var(--ease-out-cubic),
+        visibility var(--submenu-animation-speed);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header--floating {
+      --submenu-animation-speed: 0s;
+    }
+
+    .header--floating .header-menu .menu-list__list-item .menu-list__disclosure::after,
+    .header--floating .header-menu .menu-list__list-item .menu-list__trigger {
+      transition: none;
+    }
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -946,10 +1096,50 @@
   "tag": null,
   "settings": [
     {
+      "type": "checkbox",
+      "id": "product_mega_enabled",
+      "label": "t:product_mega.enabled",
+      "default": false
+    },
+    {
+      "type": "link_list",
+      "id": "product_mega_categories",
+      "label": "t:product_mega.categories",
+      "visible_if": "{{ block.settings.product_mega_enabled }}"
+    },
+    {
+      "type": "text",
+      "id": "product_mega_trigger",
+      "label": "t:product_mega.trigger",
+      "visible_if": "{{ block.settings.product_mega_enabled }}"
+    },
+    {
       "type": "link_list",
       "id": "menu",
       "label": "t:settings.menu",
       "default": "main-menu"
+    },
+    {
+      "type": "range",
+      "id": "navigation_gap",
+      "label": "t:settings.horizontal_gap",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "url",
+      "id": "subscription_url",
+      "label": "t:settings.subscription_url"
+    },
+    {
+      "type": "text",
+      "id": "subscription_label",
+      "label": "t:settings.label",
+      "default": "t:text_defaults.email_signup_button_label",
+      "visible_if": "{{ block.settings.subscription_url != blank }}"
     },
     {
       "type": "header",

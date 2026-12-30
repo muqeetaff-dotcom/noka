@@ -29,6 +29,8 @@
     "slider_label": "Schuifregelaar"
   },
   "accessibility": {
+    "pause_hero_animation": "Animatie pauzeren",
+    "play_hero_animation": "Animatie afspelen",
     "play_model": "3D-model afspelen",
     "play_video": "Video afspelen",
     "unit_price": "Eenheidsprijs",

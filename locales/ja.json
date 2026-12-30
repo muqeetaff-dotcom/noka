@@ -29,6 +29,8 @@
     "slider_label": "スライダー"
   },
   "accessibility": {
+    "pause_hero_animation": "アニメーションを一時停止",
+    "play_hero_animation": "アニメーションを再生",
     "play_model": "3Dモデルを再生",
     "play_video": "ビデオを再生",
     "unit_price": "単価",

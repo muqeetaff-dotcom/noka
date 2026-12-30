@@ -18,23 +18,30 @@
   fetchpriority="low"
 ></script>
 
+{% liquid
+  assign cart_style = display_style
+  if section.settings.floating_header
+    assign cart_style = 'icon'
+  endif
+%}
+
 {% capture cart_icon %}
   <cart-icon
     class="header-actions__cart-icon{% if display_style == 'text' %} header-actions__cart-icon--text{% endif %}{% unless cart == empty %} header-actions__cart-icon--has-cart{% endunless %}"
     data-testid="cart-icon"
   >
-    <span class="{% if display_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
+    <span class="{% if cart_style == 'icon' %}hidden{% else %}mobile:hidden{% endif %}">
       {{ 'content.cart_title' | t }}
     </span>
 
     <span
-      class="svg-wrapper {% if display_style != 'icon' %}desktop:hidden{% endif %}"
+      class="svg-wrapper {% if cart_style != 'icon' %}desktop:hidden{% endif %}"
       aria-hidden="true"
     >
       {{ 'icon-cart.svg' | inline_asset_content }}
     </span>
 
-    {% render 'cart-bubble', limit: 100 %}
+    {% render 'cart-bubble', limit: 100, inline_count: section.settings.floating_header %}
   </cart-icon>
 {% endcapture %}
 
@@ -328,6 +335,69 @@
 
     .header__column--right .header-actions--text {
       margin-inline-start: 0;
+    }
+  }
+
+  .header--floating header-actions {
+    .header-actions__action:has(cart-icon) {
+      background: var(--cart-bubble-background, var(--color-foreground));
+      color: var(--cart-bubble-text, var(--color-background));
+      border-radius: var(--floating-cart-radius);
+      min-block-size: var(--floating-control);
+      min-inline-size: 64px;
+      padding-inline: var(--padding-sm);
+      transition: filter var(--animation-speed) var(--animation-easing);
+    }
+
+    .header-actions__action:has(cart-icon):hover {
+      filter: brightness(0.9);
+    }
+
+    cart-icon.header-actions__cart-icon {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-2xs);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .header-actions__cart-icon .svg-wrapper {
+      width: auto;
+      height: auto;
+    }
+
+    .header-actions__cart-icon svg {
+      mask: none;
+      width: 22px;
+      height: 22px;
+    }
+
+    .header-actions__cart-icon .cart-bubble {
+      position: static;
+      width: auto;
+      padding: 0;
+      aspect-ratio: auto;
+      color: inherit;
+    }
+
+    .cart-bubble__background {
+      display: none;
+    }
+
+    .cart-bubble__text {
+      font-size: inherit;
+      font-weight: 600;
+    }
+
+    @media screen and (max-width: 749px) {
+      .header-actions__action:has(cart-icon) {
+        min-inline-size: 54px;
+        padding-inline: var(--padding-2xs);
+      }
+
+      cart-icon.header-actions__cart-icon {
+        font-size: 0.875rem;
+      }
     }
   }
 {% endstylesheet %}

@@ -29,6 +29,8 @@
     "slider_label": "投影播放器"
   },
   "accessibility": {
+    "pause_hero_animation": "暫停動畫",
+    "play_hero_animation": "播放動畫",
     "play_model": "播放 3D 模型",
     "play_video": "播放影片",
     "unit_price": "單價",

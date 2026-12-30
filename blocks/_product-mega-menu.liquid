@@ -1,0 +1,943 @@
+{% doc %}
+  Renders the product panels for the existing header navigation.
+  @param {object} category_links - Merchant-selected collection and regular links.
+  @param {string} panel_id - Unique panel ID shared by the header launchers.
+  @param {string} trigger_label - Menu label used to name the panel.
+  @example
+  {% content_for 'block', type: '_product-mega-menu', id: 'product-mega-menu', category_links: category_links, panel_id: panel_id, trigger_label: trigger_label %}
+{% enddoc %}
+
+{% liquid
+  assign menu_settings = block.settings
+  assign desktop_columns = menu_settings.columns | at_most: 5
+  assign medium_columns = desktop_columns | at_most: 4
+  assign small_columns = desktop_columns | at_most: 3
+  assign desktop_size = 74 | divided_by: desktop_columns
+  assign medium_size = 72 | divided_by: medium_columns
+  assign small_size = 72 | divided_by: small_columns
+  assign tablet_size = 72 | divided_by: menu_settings.tablet_columns
+  assign mobile_size = 94 | divided_by: menu_settings.mobile_columns
+  capture image_sizes
+    echo '(min-width: 1600px) ' | append: desktop_size | append: 'vw, '
+    echo '(min-width: 1280px) ' | append: medium_size | append: 'vw, '
+    echo '(min-width: 990px) ' | append: small_size | append: 'vw, '
+    echo '(min-width: 750px) ' | append: tablet_size | append: 'vw, '
+    echo mobile_size | append: 'vw'
+  endcapture
+%}
+
+<product-mega-menu
+  id="{{ panel_id | escape }}"
+  class="product-mega"
+  data-hydration-key="{{ panel_id | escape }}"
+  data-motion="{{ menu_settings.motion }}"
+  style="
+    --pm-category-width: {{ menu_settings.category_width }}px;
+    --pm-height: {{ menu_settings.height }}px;
+    --pm-max-height: {{ menu_settings.max_height }}px;
+    --pm-columns: {{ desktop_columns }};
+    --pm-columns-medium: {{ medium_columns }};
+    --pm-columns-small: {{ small_columns }};
+    --pm-tablet-columns: {{ menu_settings.tablet_columns }};
+    --pm-mobile-columns: {{ menu_settings.mobile_columns }};
+    --pm-background: {{ menu_settings.background | default: 'var(--color-background)' }};
+    --pm-text: {{ menu_settings.text | default: 'var(--color-foreground)' }};
+    --pm-active: {{ menu_settings.active | default: 'color-mix(in srgb, var(--pm-text) 6%, var(--pm-background))' }};
+    --pm-hover: {{ menu_settings.hover | default: 'color-mix(in srgb, var(--pm-text) 7%, var(--pm-background))' }};
+    --pm-arrow-color: {{ menu_settings.arrow_color | default: 'var(--pm-accent-text)' }};
+    --pm-arrow-size: {{ menu_settings.arrow_size }}px;
+    --pm-card-color: {{ menu_settings.card_color | default: 'color-mix(in srgb, var(--pm-text) 6%, var(--pm-background))' }};
+    --pm-radius: {{ menu_settings.radius }}px;
+    --pm-card-height: {{ menu_settings.card_height }}px;
+    --pm-gap: {{ menu_settings.gap }}px;
+    --pm-image-size: {{ menu_settings.image_size }}%;
+    --pm-image-position: {{ menu_settings.image_position }};
+    --pm-media-align: {{ menu_settings.image_position | replace: 'top', 'start' | replace: 'bottom', 'end' }};
+    --pm-title-size: {{ menu_settings.title_size }}px;
+    --pm-title-font: var(--font-{{ menu_settings.title_font }}--family);
+    --pm-subtitle-size: {{ menu_settings.subtitle_size }}px;
+    --pm-subtitle-font: var(--font-{{ menu_settings.subtitle_font }}--family);
+    --pm-overlay: {{ menu_settings.overlay | default: '#000000' }};
+    --pm-opacity: {{ menu_settings.opacity | divided_by: 100.0 }};
+    --pm-cta-background: {{ menu_settings.cta_background | default: 'var(--pm-accent)' }};
+    --pm-cta-text: {{ menu_settings.cta_text | default: 'var(--pm-accent-text)' }};
+    --pm-cta-radius: {{ menu_settings.cta_radius }}px;
+  "
+  data-speed="{{ menu_settings.speed }}"
+  data-lift="{{ menu_settings.lift }}"
+  data-image-lift="{{ menu_settings.image_lift }}"
+  data-rotation="{{ menu_settings.rotation }}"
+  data-scale="{{ menu_settings.scale | divided_by: 100.0 }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="product-mega__surface" ref="surface" popover="manual">
+    <div class="product-mega__backdrop" ref="backdrop" aria-hidden="true"></div>
+    <div class="product-mega__layout" aria-label="{{ trigger_label | escape }}" role="region">
+      <div class="product-mega__categories" ref="categories">
+        <div class="product-mega__bar">
+          <strong>{{ trigger_label | escape }}</strong>
+          <button type="button" class="product-mega__control" data-pm-close ref="closeButton" aria-label="{{ 'actions.close' | t | escape }}">
+            {{ 'icon-close.svg' | inline_asset_content }}
+          </button>
+        </div>
+        <nav class="product-mega__links" aria-label="{{ trigger_label | escape }}">
+          <ul class="list-unstyled">
+            {% for link in category_links %}
+              <li>
+                {% if link.type == 'collection_link' and link.object != blank %}
+                  <button
+                    type="button"
+                    class="product-mega__category"
+                    data-pm-category="{{ forloop.index }}"
+                    data-pm-url="{{ link.url | escape }}"
+                    aria-expanded="false"
+                    aria-controls="{{ panel_id }}-products"
+                  >
+                    {{ link.title | escape }}<span class="product-mega__arrow" aria-hidden="true"></span>
+                  </button>
+                {% else %}
+                  <a href="{{ link.url | escape }}" class="product-mega__category">{{ link.title | escape }}</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <a class="product-mega__original" ref="original" hidden></a>
+        {% if menu_settings.cta_label != blank and menu_settings.cta_url != blank %}
+          <a class="product-mega__cta" href="{{ menu_settings.cta_url | escape }}">{{ menu_settings.cta_label | escape }}</a>
+        {% else %}
+          <a class="product-mega__cta product-mega__collection-cta" ref="collectionCta" hidden>{{ 'actions.view_all' | t }}</a>
+        {% endif %}
+      </div>
+      <div class="product-mega__products" id="{{ panel_id }}-products" ref="products" hidden>
+        <div class="product-mega__bar">
+          <button type="button" class="product-mega__control product-mega__back" data-pm-back ref="backButton">{{ 'actions.back' | t }}</button>
+          <div ref="mount" class="product-mega__mount"></div>
+          <button type="button" class="product-mega__control product-mega__product-close" data-pm-close aria-label="{{ 'actions.close' | t | escape }}">
+            {{ 'icon-close.svg' | inline_asset_content }}
+          </button>
+        </div>
+        <div class="product-mega__scroll" ref="scroll"></div>
+      </div>
+    </div>
+  </div>
+  {% for link in category_links %}
+    {% if link.type == 'collection_link' and link.object != blank %}
+      <template ref="templates[]" data-category="{{ forloop.index }}">
+        <h2 class="product-mega__heading" tabindex="-1">{{ link.title | escape }}</h2>
+        <div class="product-mega__collection">
+          {% if link.object.products_count > 0 %}
+            <ul class="product-mega__grid list-unstyled">
+              {% for product in link.object.products limit: menu_settings.limit %}
+                <li>{% render 'product-mega-card', product: product, sizes: image_sizes, text_color: menu_settings.text %}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>{{ 'content.no_products_found' | t }}</p>
+          {% endif %}
+          <a class="product-mega__view-all" href="{{ link.url | escape }}">{{ 'actions.view_all' | t }} <span class="product-mega__arrow" aria-hidden="true"></span></a>
+        </div>
+      </template>
+    {% endif %}
+  {% endfor %}
+</product-mega-menu>
+<script type="module" src="{{ 'product-mega-menu.js' | asset_url }}" fetchpriority="low"></script>
+
+{% stylesheet %}
+  .product-mega {
+    --pm-accent: var(--cart-bubble-background, var(--color-primary-button-background));
+    --pm-accent-text: var(--cart-bubble-text, var(--color-primary-button-text));
+  }
+
+  .product-mega__surface {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: var(--pm-text);
+    pointer-events: none;
+    overflow: visible;
+    display: none;
+  }
+
+  .product-mega__surface:popover-open {
+    display: block;
+  }
+
+  .product-mega__surface[data-open] {
+    display: block;
+  }
+
+  .product-mega__surface[data-open] {
+    z-index: var(--layer-menu-drawer);
+  }
+
+  .product-mega__backdrop {
+    position: absolute;
+    inset: 0;
+    opacity: var(--pm-opacity);
+    background: var(--pm-overlay);
+    clip-path: var(--pm-header-cutout);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .product-mega__layout {
+    --pm-panel-height: max(0px, min(var(--pm-height), var(--pm-max-height), calc(100dvh - var(--pm-top) - 18px)));
+    --pm-panel-radius: var(--floating-radius, var(--style-border-radius-popover));
+    --pm-panel-border: 1px solid color-mix(in srgb, var(--pm-text) 15%, transparent);
+    position: absolute;
+    inset-block-start: calc(var(--pm-top) + 8px);
+    inset-inline: auto;
+    left: var(--pm-left);
+    right: calc(100% - var(--pm-right));
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .product-mega__categories,
+  .product-mega__products {
+    min-inline-size: 0;
+    border: var(--pm-panel-border);
+    border-radius: var(--pm-panel-radius);
+    box-shadow: var(--shadow-popover);
+    background: var(--pm-background);
+    color: var(--pm-text);
+    pointer-events: auto;
+  }
+
+  .product-mega__categories {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 min(var(--pm-category-width), 36%);
+    max-block-size: var(--pm-panel-height);
+    padding: var(--padding-sm);
+    gap: var(--gap-xs);
+  }
+
+  .product-mega__links,
+  .product-mega__scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    min-block-size: 0;
+  }
+
+  .product-mega__category {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-xs);
+    min-block-size: 44px;
+    inline-size: 100%;
+    padding: var(--padding-xs) var(--padding-sm);
+    border: 0;
+    border-radius: min(12px, var(--pm-radius));
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: background-color var(--animation-speed) var(--animation-easing);
+  }
+
+  .product-mega__category:is(:hover, :focus-visible) {
+    background: var(--pm-hover);
+  }
+
+  .product-mega__category[aria-expanded='true'] {
+    background: var(--pm-active);
+    font-weight: 600;
+  }
+
+  .product-mega__category .product-mega__arrow {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--pm-arrow-size) * 2);
+    block-size: calc(var(--pm-arrow-size) * 2);
+    border: none;
+    border-radius: 50%;
+    background: var(--pm-cta-background);
+    color: var(--pm-arrow-color);
+    transform: none;
+  }
+
+  .product-mega__category .product-mega__arrow::before {
+    content: '';
+    inline-size: 35%;
+    block-size: 35%;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+
+  [dir='rtl'] .product-mega__category .product-mega__arrow::before {
+    transform: rotate(135deg);
+  }
+
+  .product-mega__arrow {
+    display: inline-block;
+    flex: 0 0 auto;
+    inline-size: calc(var(--pm-arrow-size) * 0.55);
+    block-size: calc(var(--pm-arrow-size) * 0.55);
+    border: solid var(--pm-arrow-color);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+
+  [dir='rtl'] .product-mega__arrow {
+    transform: rotate(135deg);
+  }
+
+  .product-mega__products {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    block-size: var(--pm-panel-height);
+  }
+
+  .product-mega [hidden] {
+    display: none;
+  }
+
+  .product-mega__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-sm);
+    justify-content: space-between;
+    min-inline-size: 0;
+  }
+
+  .product-mega__products > .product-mega__bar {
+    padding: var(--padding-sm) var(--padding-md) 0;
+  }
+
+  .product-mega__bar strong,
+  .product-mega__mount {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .product-mega__control {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    border: 0;
+    border-radius: var(--style-border-radius-buttons-primary);
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .product-mega__control svg {
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
+  }
+
+  .product-mega__control:hover {
+    background: var(--pm-hover);
+  }
+
+  .product-mega__back,
+  .product-mega__product-close {
+    display: none;
+  }
+
+  .product-mega__heading {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size--lg);
+  }
+
+  .product-mega__scroll {
+    flex: 1;
+    padding: var(--padding-md);
+  }
+
+  .product-mega__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--pm-columns), minmax(0, 1fr));
+    gap: var(--pm-gap);
+  }
+
+  .product-mega__card {
+    --pm-shadow-opacity: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    block-size: 100%;
+    min-block-size: var(--pm-card-min, var(--pm-card-height));
+    padding: var(--padding-md) var(--padding-sm) 0;
+    text-align: center;
+    border-radius: var(--pm-radius);
+    background: var(--pm-product-color, var(--pm-card-color));
+    color: var(--pm-product-text, var(--pm-text));
+    text-decoration: none;
+    box-shadow: 0 14px 24px rgb(0 0 0 / var(--pm-shadow-opacity));
+    overflow: hidden;
+  }
+
+  .product-mega__card:hover {
+    color: var(--pm-product-text, var(--pm-text));
+  }
+
+  .product-mega__media {
+    display: grid;
+    flex: 1 1 auto;
+    place-items: var(--pm-media-align) center;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  .product-mega__media img {
+    display: block;
+    inline-size: min(var(--pm-image-size), calc(var(--pm-card-min, var(--pm-card-height)) * 0.74));
+    block-size: auto;
+    max-block-size: calc(var(--pm-card-min, var(--pm-card-height)) * 0.68);
+    object-position: center var(--pm-image-position);
+    object-fit: contain;
+  }
+
+  .product-mega__copy {
+    display: grid;
+    gap: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .product-mega__title {
+    font: 600 var(--pm-title-size)/1.2 var(--pm-title-font);
+  }
+
+  .product-mega__subtitle {
+    font: var(--pm-subtitle-size)/1.35 var(--pm-subtitle-font);
+  }
+
+  .product-mega__cta,
+  .product-mega__original,
+  .product-mega__view-all {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    min-block-size: 44px;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  .product-mega__cta {
+    justify-content: center;
+    flex-shrink: 0;
+    min-block-size: 52px;
+    padding: var(--padding-xs) var(--padding-sm);
+    border-radius: var(--pm-cta-radius);
+    background: var(--pm-cta-background);
+    color: var(--pm-cta-text);
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .product-mega__collection-cta {
+    display: none;
+  }
+
+  .product-mega__view-all {
+    margin-block-start: var(--margin-sm);
+    inline-size: fit-content;
+  }
+
+  .product-mega :is(a, button, [tabindex]):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+
+  @media (min-width: 750px) {
+    .header--floating:has(.product-mega[data-pm-attached]) .header__underlay-closed {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__layout {
+      --pm-card-min: clamp(146px, 13vw, var(--pm-card-height));
+      align-items: stretch;
+      inset-block-start: var(--pm-top);
+      block-size: var(--pm-panel-height);
+      gap: 0;
+      border: var(--pm-panel-border);
+      border-radius: 0 0 var(--pm-panel-radius) var(--pm-panel-radius);
+      background: var(--pm-background);
+      box-shadow: var(--shadow-popover);
+      overflow: clip;
+      pointer-events: auto;
+    }
+
+    .product-mega__surface[data-expanded] :is(.product-mega__categories, .product-mega__products) {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__categories {
+      flex-basis: clamp(190px, max(24%, var(--pm-category-width)), 36%);
+      padding: clamp(12px, 0.8vw, 20px);
+    }
+
+    .product-mega__collection-cta:not([hidden]) {
+      display: flex;
+    }
+
+    .product-mega__surface:has(.product-mega__collection-cta:not([hidden])) .product-mega__view-all {
+      display: none;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__links {
+      flex: 1;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__categories > .product-mega__bar,
+    .product-mega__surface[data-expanded] .product-mega__products > .product-mega__bar {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__bar:has(.product-mega__control:focus-visible) {
+      inset-block-start: var(--padding-xs);
+      inset-inline-start: var(--padding-xs);
+      z-index: 1;
+      inline-size: auto;
+      block-size: auto;
+      padding: var(--padding-2xs);
+      background: var(--pm-background);
+      border-radius: var(--style-border-radius-buttons-primary);
+      clip-path: none;
+      pointer-events: auto;
+    }
+
+    .product-mega__category {
+      min-block-size: clamp(46px, 2.6vw, 64px);
+      font-size: clamp(1rem, 1.2vw, 1.75rem);
+    }
+
+    .product-mega__products {
+      block-size: 100%;
+    }
+
+    .product-mega__scroll {
+      padding: clamp(12px, 0.8vw, 20px);
+      scrollbar-gutter: stable;
+    }
+  }
+
+  @media (990px <= width < 1280px) {
+    .product-mega__grid {
+      grid-template-columns: repeat(var(--pm-columns-small), minmax(0, 1fr));
+    }
+  }
+
+  @media (1280px <= width < 1600px) {
+    .product-mega__grid {
+      grid-template-columns: repeat(var(--pm-columns-medium), minmax(0, 1fr));
+    }
+  }
+
+  @media (750px <= width < 990px) {
+    .product-mega__grid {
+      grid-template-columns: repeat(var(--pm-tablet-columns), minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 749px) {
+    .product-mega__categories,
+    .product-mega__products {
+      flex: 1;
+    }
+
+    .product-mega__surface[data-expanded] .product-mega__categories {
+      display: none;
+    }
+
+    .product-mega__back,
+    .product-mega__product-close {
+      display: grid;
+    }
+
+    .product-mega__grid {
+      grid-template-columns: repeat(var(--pm-mobile-columns), minmax(0, 1fr));
+    }
+
+    .product-mega__card {
+      --pm-card-min: clamp(140px, 42vw, var(--pm-card-height));
+      padding: var(--padding-xs) var(--padding-xs) 0;
+    }
+  }
+
+  .product-mega[data-motion="false"] .product-mega__category {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-mega__category {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:product_mega.name",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "category_width",
+      "label": "t:product_mega.category_width",
+      "default": 248,
+      "min": 168,
+      "max": 360,
+      "step": 8,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "t:product_mega.height",
+      "default": 740,
+      "min": 280,
+      "max": 800,
+      "step": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "max_height",
+      "label": "t:product_mega.max_height",
+      "default": 680,
+      "min": 320,
+      "max": 900,
+      "step": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:product_mega.columns",
+      "default": 5,
+      "min": 1,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "type": "range",
+      "id": "tablet_columns",
+      "label": "t:product_mega.tablet_columns",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 1
+    },
+    {
+      "type": "range",
+      "id": "mobile_columns",
+      "label": "t:settings.mobile_columns",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "step": 1
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:settings.items_to_show",
+      "default": 12,
+      "min": 1,
+      "max": 24,
+      "step": 1
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "t:settings.background_color"
+    },
+    {
+      "type": "color",
+      "id": "text",
+      "label": "t:settings.text_color"
+    },
+    {
+      "type": "color",
+      "id": "active",
+      "label": "t:product_mega.active"
+    },
+    {
+      "type": "color",
+      "id": "hover",
+      "label": "t:settings.hover_background"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "t:product_mega.arrow_color"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "t:product_mega.arrow_size",
+      "default": 14,
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "card_color",
+      "label": "t:product_mega.card_color"
+    },
+    {
+      "type": "range",
+      "id": "radius",
+      "label": "t:settings.card_corner_radius",
+      "default": 24,
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "card_height",
+      "label": "t:settings.card_height",
+      "default": 230,
+      "min": 160,
+      "max": 380,
+      "step": 10,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "default": 16,
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "t:product_mega.image_size",
+      "default": 82,
+      "min": 40,
+      "max": 100,
+      "step": 2,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:settings.image_position",
+      "default": "bottom",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:options.top"
+        },
+        {
+          "value": "center",
+          "label": "t:options.direction_center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:options.bottom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "t:product_mega.title_size",
+      "default": 17,
+      "min": 12,
+      "max": 28,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "title_font",
+      "label": "t:product_mega.title_font",
+      "default": "heading",
+      "options": [
+        {
+          "value": "body",
+          "label": "t:options.body"
+        },
+        {
+          "value": "heading",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "subheading",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "accent",
+          "label": "t:options.accent"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "t:product_mega.subtitle_size",
+      "default": 13,
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "subtitle_font",
+      "label": "t:product_mega.subtitle_font",
+      "default": "body",
+      "options": [
+        {
+          "value": "body",
+          "label": "t:options.body"
+        },
+        {
+          "value": "heading",
+          "label": "t:options.heading"
+        },
+        {
+          "value": "subheading",
+          "label": "t:options.subheading"
+        },
+        {
+          "value": "accent",
+          "label": "t:options.accent"
+        }
+      ]
+    },
+    {
+      "type": "color",
+      "id": "overlay",
+      "label": "t:settings.overlay_color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "opacity",
+      "label": "t:settings.overlay_opacity",
+      "default": 48,
+      "min": 0,
+      "max": 85,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:product_mega.cta_label"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "color",
+      "id": "cta_background",
+      "label": "t:product_mega.cta_background"
+    },
+    {
+      "type": "color",
+      "id": "cta_text",
+      "label": "t:product_mega.cta_text"
+    },
+    {
+      "type": "range",
+      "id": "cta_radius",
+      "label": "t:settings.border_radius",
+      "default": 12,
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "motion",
+      "label": "t:settings.animation",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "t:settings.speed",
+      "default": 360,
+      "min": 120,
+      "max": 720,
+      "step": 20,
+      "unit": "ms"
+    },
+    {
+      "type": "range",
+      "id": "lift",
+      "label": "t:product_mega.lift",
+      "default": 5,
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "image_lift",
+      "label": "t:product_mega.image_lift",
+      "default": 8,
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "rotation",
+      "label": "t:product_mega.rotation",
+      "default": 4,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "unit": "deg"
+    },
+    {
+      "type": "range",
+      "id": "scale",
+      "label": "t:product_mega.scale",
+      "default": 105,
+      "min": 100,
+      "max": 120,
+      "step": 1,
+      "unit": "%"
+    }
+  ]
+}
+{% endschema %}

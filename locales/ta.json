@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "அசைவூட்டத்தை இடைநிறுத்து",
+    "play_hero_animation": "அசைவூட்டத்தை இயக்கு",
     "account": "கணக்கு",
     "active_filters": "செயலில் உள்ள வடிப்பான்கள்:",
     "cart": "கார்ட்",

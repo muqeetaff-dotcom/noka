@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Pause animation",
+    "play_hero_animation": "Play animation",
     "account": "Account",
     "active_filters": "Active filters:",
     "cart": "Cart",

@@ -29,6 +29,8 @@
     "slider_label": "Ρυθμιστικό"
   },
   "accessibility": {
+    "play_hero_animation": "Αναπαραγωγή κινούμενης εικόνας",
+    "pause_hero_animation": "Παύση κινούμενης εικόνας",
     "play_model": "Αναπαραγωγή μοντέλου 3D",
     "play_video": "Αναπαραγωγή βίντεο",
     "unit_price": "Τιμή μονάδας",

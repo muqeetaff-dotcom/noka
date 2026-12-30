@@ -39,6 +39,10 @@
     --font-family: var(--font-body--family);
     --font-style: var(--font-body--style);
     --font-weight: 600;
+    {% if section.settings.floating_header %}
+      --floating-logo-width: {{ block_settings.floating_logo_width }}px;
+      --floating-mobile-logo-width: {{ block_settings.floating_mobile_logo_width }}px;
+    {% endif %}
   "
   {{ block.shopify_attributes }}
 >
@@ -148,6 +152,26 @@
   "tag": null,
   "class": "header-logo",
   "settings": [
+    {
+      "type": "range",
+      "id": "floating_logo_width",
+      "label": "t:settings.width_desktop",
+      "min": 60,
+      "max": 260,
+      "step": 4,
+      "unit": "px",
+      "default": 128
+    },
+    {
+      "type": "range",
+      "id": "floating_mobile_logo_width",
+      "label": "t:settings.width_mobile",
+      "min": 48,
+      "max": 168,
+      "step": 4,
+      "unit": "px",
+      "default": 92
+    },
     {
       "type": "paragraph",
       "content": "t:content.edit_logo_in_theme_settings"

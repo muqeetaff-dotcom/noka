@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "యానిమేషన్‌ను పాజ్ చేయండి",
+    "play_hero_animation": "యానిమేషన్‌ను ప్లే చేయండి",
     "account": "అకౌంట్",
     "active_filters": "యాక్టివ్ ఫిల్టర్‌లు:",
     "cart": "కార్ట్",

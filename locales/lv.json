@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Pauzēt animāciju",
+    "play_hero_animation": "Atskaņot animāciju",
     "account": "Konts",
     "active_filters": "Aktīvie filtri:",
     "cart": "Grozs",

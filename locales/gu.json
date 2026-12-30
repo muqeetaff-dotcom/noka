@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "ઍનિમેશન થોભાવો",
+    "play_hero_animation": "ઍનિમેશન ચલાવો",
     "account": "એકાઉન્ટ",
     "active_filters": "સક્રિય ફિલ્ટર્સ:",
     "cart": "કાર્ટ",

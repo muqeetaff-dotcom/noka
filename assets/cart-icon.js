@@ -27,7 +27,8 @@ class CartIcon extends Component {
   }
 
   set currentCartCount(value) {
-    this.refs.cartBubbleCount.textContent = value < 100 ? String(value) : '';
+    const showCount = value < 100 || this.refs.cartBubble.hasAttribute('data-inline-count');
+    this.refs.cartBubbleCount.textContent = showCount ? String(value) : '';
   }
 
   connectedCallback() {
@@ -86,8 +87,9 @@ class CartIcon extends Component {
    * @param {boolean} [animate=true] - Whether to animate the bubble.
    */
   renderCartBubble = async (itemCount, animate = true) => {
-    this.refs.cartBubbleCount.classList.toggle('hidden', itemCount === 0);
-    this.refs.cartBubble.classList.toggle('visually-hidden', itemCount === 0);
+    const hideCount = itemCount === 0 && !this.refs.cartBubble.hasAttribute('data-inline-count');
+    this.refs.cartBubbleCount.classList.toggle('hidden', hideCount);
+    this.refs.cartBubble.classList.toggle('visually-hidden', hideCount);
 
     this.currentCartCount = itemCount;
 

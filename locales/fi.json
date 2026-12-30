@@ -29,6 +29,8 @@
     "slider_label": "Liukusäädin"
   },
   "accessibility": {
+    "pause_hero_animation": "Keskeytä animaatio",
+    "play_hero_animation": "Toista animaatio",
     "play_model": "Toista 3D-malli",
     "play_video": "Toista video",
     "unit_price": "Yksikköhinta",

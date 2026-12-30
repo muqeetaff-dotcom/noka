@@ -1,0 +1,1847 @@
+{% comment %}
+  Section contract. Displays an art-directed product composition beside merchant copy.
+  @example
+  Add product and decorative image layers to the hero and position them in the composition.
+{% endcomment %}
+
+{% liquid
+  assign cfg = section.settings
+  assign hero_id = 'FloatingHero-' | append: section.id
+  assign words = cfg.animated_words | newline_to_br | split: '<br />'
+  assign first_word = cfg.accent | strip
+  assign rating = cfg.review_rating | append: '/5'
+  assign alignment = cfg.align | replace: 'left', 'start' | replace: 'right', 'end'
+  assign mobile_alignment = cfg.mobile_align | replace: 'left', 'start' | replace: 'right', 'end'
+  for line in words
+    assign word = line | strip
+    if first_word == blank and word != blank
+      assign first_word = word
+    endif
+  endfor
+
+  assign hero_priority = false
+  assign section_index = section.index | default: 99
+  if section.location == 'template' and section_index <= 2
+    assign hero_priority = true
+  endif
+
+  assign has_desktop_art = false
+  assign has_mobile_art = false
+  assign prioritized_layer = false
+  capture art
+    for block in section.blocks
+      assign art_image = block.settings.image | default: block.settings.product.featured_image | default: block.settings.mobile_image
+      if art_image != blank or request.design_mode
+        if block.settings.desktop
+          assign has_desktop_art = true
+        endif
+        if block.settings.mobile
+          assign has_mobile_art = true
+        endif
+      endif
+      assign priority = false
+      if hero_priority and prioritized_layer == false and art_image != blank and block.settings.desktop and block.settings.mobile and block.type != 'decorative_image'
+        assign priority = true
+        assign prioritized_layer = true
+      endif
+      render 'floating-hero-image', block: block, image: art_image, content_width: cfg.content_width, text_column: cfg.text_column, speed: cfg.speed, priority: priority
+    endfor
+  endcapture
+%}
+
+<floating-product-hero
+  id="{{ hero_id }}"
+  class="tfh{% unless has_desktop_art %} tfh--no-desktop-art{% endunless %}{% unless has_mobile_art %} tfh--no-mobile-art{% endunless %}"
+  data-animate="{{ cfg.animate }}"
+  data-typing="{{ cfg.typing_speed }}"
+  data-deleting="{{ cfg.deleting_speed }}"
+  data-hold="{{ cfg.word_pause }}"
+  style="
+    --tfh-min-height: {% if cfg.viewport_height > 0 %}{{ cfg.viewport_height }}svh{% else %}{{ cfg.height }}px{% endif %};
+    --tfh-min-mobile: {% if cfg.viewport_mobile > 0 %}{{ cfg.viewport_mobile }}svh{% else %}{{ cfg.mobile_height }}px{% endif %};
+    --tfh-content-width: {{ cfg.content_width }}px;
+    --tfh-text-width: {{ cfg.text_width }}px;
+    --tfh-heading-width: {{ cfg.heading_width }}px;
+    --tfh-padding-inline: {{ cfg.padding_x }}px;
+    --tfh-padding-block: {{ cfg.padding_y }}px;
+    --tfh-mobile-padding-inline: {{ cfg.mobile_padding }}px;
+    --tfh-mobile-padding-block: {{ cfg.mobile_padding_y }}px;
+    --tfh-copy-column: {{ cfg.text_column }}fr;
+    --tfh-art-column: {{ 100 | minus: cfg.text_column }}fr;
+    --tfh-column-gap: {{ cfg.gap }}px;
+    --tfh-copy-gap: {{ cfg.text_gap }}px;
+    --tfh-art-height: {{ cfg.art_height }}px;
+    --tfh-art-mobile: {{ cfg.mobile_art_height }}px;
+    --tfh-bg: {{ cfg.bg_start }};
+    --tfh-gradient: linear-gradient({{ cfg.gradient_angle }}deg, {{ cfg.bg_start }}, {{ cfg.bg_end }});
+    --tfh-glow: {{ cfg.glow }};
+    --tfh-glow-clear: {{ cfg.glow | color_modify: 'alpha', 0 }};
+    --tfh-glow-opacity: {{ cfg.glow_opacity | divided_by: 100.0 }};
+    --tfh-glow-size: {{ cfg.glow_size }}%;
+    --tfh-glow-x: {{ cfg.glow_x }}%;
+    --tfh-glow-y: {{ cfg.glow_y }}%;
+    --tfh-text: {{ cfg.text_color }};
+    --tfh-align: {{ alignment }};
+    --tfh-mobile-align: {{ mobile_alignment }};
+    --tfh-title: {{ cfg.heading_size }}px;
+    --tfh-title-mobile: {{ cfg.mobile_heading }}px;
+    --tfh-weight: {{ cfg.weight }};
+    --tfh-line-height: {{ cfg.line_height | divided_by: 100.0 }};
+    --tfh-line-height-mobile: {{ cfg.mobile_line_height | divided_by: 100.0 }};
+    --tfh-tracking: {{ cfg.tracking }}px;
+    --tfh-eyebrow: {{ cfg.eyebrow_size }}px;
+    --tfh-eyebrow-mobile: {{ cfg.mobile_eyebrow }}px;
+    --tfh-description: {{ cfg.description_size }}px;
+    --tfh-description-mobile: {{ cfg.mobile_description }}px;
+    --tfh-button-bg: {{ cfg.button_bg }};
+    --tfh-button-color: {{ cfg.button_color }};
+    --tfh-button-hover: {{ cfg.hover_bg }};
+    --tfh-button-hover-text: {{ cfg.hover_color }};
+    --tfh-button-radius: {{ cfg.button_radius }}px;
+    --tfh-button-x: {{ cfg.button_x }}px;
+    --tfh-button-y: {{ cfg.button_y }}px;
+    --tfh-button-size: {{ cfg.button_size }}px;
+    --tfh-curve-height: {% if cfg.wave %}{{ cfg.wave_height }}px{% else %}0px{% endif %};
+    --tfh-curve-mobile: {% if cfg.wave %}{{ cfg.mobile_wave }}px{% else %}0px{% endif %};
+    --tfh-curve-color: {{ cfg.wave_color }};
+    --tfh-cursor: {{ cfg.cursor_color | default: 'currentColor' }};
+    --tfh-underline: {{ cfg.underline_color | default: 'currentColor' }};
+    --tfh-line-size: {{ cfg.underline_size }}px;
+  "
+>
+  {% if cfg.background_image != blank %}
+    <div class="tfh__background">
+      {% if hero_priority %}
+        {{ cfg.background_image | image_url: width: 2400 | image_tag: widths: '480, 750, 1050, 1440, 1800, 2400', sizes: '100vw', loading: 'eager', alt: '' }}
+      {% else %}
+        {{ cfg.background_image | image_url: width: 2400 | image_tag: widths: '480, 750, 1050, 1440, 1800, 2400', sizes: '100vw', loading: 'lazy', alt: '' }}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="tfh__inner">
+    <div class="tfh__copy">
+      {% if cfg.show_review and cfg.eyebrow != blank %}
+        <div class="tfh__eyebrow">
+          {% if cfg.stars %}
+            <span class="tfh__rating">
+              <span aria-hidden="true">&#9733;</span>
+              {{ rating }}
+            </span>
+          {% endif %}
+          <span>{{ cfg.eyebrow | escape }}</span>
+        </div>
+      {% endif %}
+
+      {% if cfg.heading != blank or first_word != blank %}
+        <h1 class="tfh__heading">
+          {{- cfg.heading -}}
+          {% if first_word != blank %}
+            <span class="visually-hidden"> {{ first_word | escape }}</span>
+            <span class="tfh__ending" aria-hidden="true">
+              <span class="tfh__reserve" ref="wordOptions[]">{{ first_word | escape }}</span>
+              {% for line in words %}
+                {% assign word = line | strip %}
+                {% if word != blank and word != first_word %}
+                  <span class="tfh__reserve" ref="wordOptions[]">{{ word | escape }}</span>
+                {% endif %}
+              {% endfor %}
+              <span class="tfh__word">
+                <span class="tfh__ink">
+                  <span ref="word">{{ first_word | escape }}</span>
+                  {%- if cfg.cursor -%}<span class="tfh__cursor" ref="cursor"></span>{%- endif -%}
+                  <span class="tfh__underline" ref="underline"></span>
+                </span>
+              </span>
+            </span>
+          {% endif %}
+        </h1>
+      {% endif %}
+
+      {% if cfg.description != blank %}
+        <div class="tfh__description">{{ cfg.description }}</div>
+      {% endif %}
+      {% if cfg.button_text != blank and cfg.button_url != blank %}
+        <a class="tfh__button" href="{{ cfg.button_url | escape }}">{{ cfg.button_text | escape }}</a>
+      {% endif %}
+    </div>
+    <div class="tfh__art">
+      {{ art }}
+    </div>
+  </div>
+
+  {% if cfg.wave %}
+    <svg class="tfh__wave" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 52C300 108 1000 -35 1440 60L1440 100H0Z" fill="currentColor"/>
+    </svg>
+  {% endif %}
+
+  {% if cfg.animate %}
+    <button
+      class="tfh__pause"
+      type="button"
+      ref="pause"
+      on:click="/toggleMotion"
+      data-pause-label="{{ 'accessibility.pause_hero_animation' | t | escape }}"
+      data-play-label="{{ 'accessibility.play_hero_animation' | t | escape }}"
+      aria-label="{{ 'accessibility.pause_hero_animation' | t | escape }}"
+      hidden
+    >
+      <span class="tfh__pause-icon">{{ 'icon-pause.svg' | inline_asset_content }}</span>
+      <span class="tfh__play-icon">{{ 'icon-play.svg' | inline_asset_content }}</span>
+    </button>
+    <script type="module" src="{{ 'floating-product-hero.js' | asset_url }}" fetchpriority="low"></script>
+  {% endif %}
+</floating-product-hero>
+
+{% stylesheet %}
+  .tfh {
+    --tfh-header-offset: 0px;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    inline-size: 100%;
+    min-block-size: var(--tfh-min-height);
+    overflow: clip;
+    background-color: var(--tfh-bg);
+    background-image: var(--tfh-gradient);
+    color: var(--tfh-text);
+  }
+
+  #header-group:has(> .header-section > #header-component[transparent])
+    ~ #MainContent > .floating-hero-section:first-child > .tfh {
+    --tfh-header-offset: max(var(--header-height, 60px), var(--header-group-height, 0px));
+  }
+
+  .tfh__background,
+  .tfh::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .tfh__background {
+    z-index: -2;
+  }
+
+  .tfh__background img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .tfh::before {
+    content: '';
+    z-index: -1;
+    background: radial-gradient(
+      ellipse var(--tfh-glow-size) 76% at var(--tfh-glow-x) var(--tfh-glow-y),
+      var(--tfh-glow), var(--tfh-glow-clear) 100%
+    );
+    opacity: var(--tfh-glow-opacity);
+  }
+
+  .tfh__inner {
+    display: grid;
+    grid-template-columns: minmax(0, var(--tfh-copy-column)) minmax(0, var(--tfh-art-column));
+    align-items: center;
+    gap: max(var(--tfh-column-gap), clamp(16px, 3vw, 72px));
+    inline-size: min(100%, var(--tfh-content-width));
+    margin-inline: auto;
+    padding-inline: max(var(--tfh-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-block: calc(var(--tfh-padding-block) + var(--tfh-header-offset))
+      calc(var(--tfh-padding-block) + var(--tfh-curve-height));
+  }
+
+  .tfh__copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: var(--tfh-align);
+    gap: var(--tfh-copy-gap);
+    min-inline-size: 0;
+    inline-size: min(100%, var(--tfh-text-width));
+    text-align: var(--tfh-align);
+    overflow-wrap: anywhere;
+  }
+
+  .tfh__eyebrow,
+  .tfh__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-xs);
+  }
+
+  .tfh__eyebrow {
+    justify-content: var(--tfh-align);
+    font-size: var(--tfh-eyebrow);
+    font-weight: 600;
+  }
+
+  .tfh__rating {
+    white-space: nowrap;
+  }
+
+  .tfh__heading {
+    inline-size: min(100%, var(--tfh-heading-width));
+    margin: 0;
+    color: inherit;
+    font-family: var(--font-heading--family);
+    font-size: clamp(26px, 5vw, var(--tfh-title));
+    font-weight: var(--tfh-weight);
+    line-height: var(--tfh-line-height);
+    letter-spacing: var(--tfh-tracking);
+    text-transform: none;
+  }
+
+  .tfh__ending {
+    position: relative;
+    display: grid;
+    padding-block-end: max(0.12em, var(--tfh-line-size));
+  }
+
+  .tfh__reserve {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    justify-self: var(--tfh-align);
+    align-self: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tfh__reserve {
+    visibility: hidden;
+    padding-inline-end: 0.13em;
+  }
+
+  .tfh__word {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+  }
+
+  .tfh__ink {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+    min-block-size: 1lh;
+    vertical-align: top;
+  }
+
+  .tfh__underline {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(-1 * var(--tfh-line-size));
+    inline-size: 100%;
+    min-inline-size: 0.2em;
+    block-size: var(--tfh-line-size);
+    border-radius: 1em;
+    background: var(--tfh-underline);
+    transform-origin: left center;
+  }
+
+  [dir='rtl'] .tfh__underline {
+    transform-origin: right center;
+  }
+
+  .tfh__cursor {
+    display: inline-block;
+    inline-size: 0.055em;
+    block-size: 0.76em;
+    margin-inline-start: 0.06em;
+    background: var(--tfh-cursor);
+    visibility: hidden;
+  }
+
+  .tfh[data-motion-ready] .tfh__cursor {
+    visibility: visible;
+  }
+
+  .tfh__description {
+    max-inline-size: 36ch;
+    font-size: var(--tfh-description);
+    line-height: 1.45;
+  }
+
+  .tfh__description p {
+    color: inherit;
+    margin: 0;
+  }
+
+  .tfh__button,
+  .tfh__pause {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    background: var(--tfh-button-bg);
+    color: var(--tfh-button-color);
+    transition: background-color var(--animation-speed) var(--animation-easing),
+      color var(--animation-speed) var(--animation-easing);
+  }
+
+  .tfh__button {
+    border-radius: var(--tfh-button-radius);
+    padding: var(--tfh-button-y) var(--tfh-button-x);
+    font-size: var(--tfh-button-size);
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .tfh :is(.tfh__button, .tfh__pause):hover {
+    color: var(--tfh-button-hover-text);
+    background: var(--tfh-button-hover);
+  }
+
+  .tfh :is(.tfh__button, .tfh__pause):focus-visible {
+    outline: 2px solid var(--tfh-text);
+    outline-offset: 4px;
+  }
+
+  .tfh__art {
+    --tfh-stage-height: clamp(290px, 45vw, max(290px, var(--tfh-art-height)));
+    position: relative;
+    min-inline-size: 0;
+    block-size: var(--tfh-stage-height);
+  }
+
+  .tfh__layer {
+    --tfh-center-x: var(--tfh-layer-x);
+    --tfh-center-y: var(--tfh-layer-y);
+    --tfh-image-width: var(--tfh-layer-width);
+    --tfh-y-ratio: var(--tfh-layer-y-ratio);
+    position: absolute;
+    left: var(--tfh-center-x);
+    inset-block-start: var(--tfh-center-y);
+    inline-size: var(--tfh-image-width);
+    transform: translate(-50%, -50%);
+    z-index: var(--tfh-layer-order);
+  }
+
+  .tfh__layer--product {
+    --tfh-safe-width: min(var(--tfh-image-width), 84%);
+    --tfh-safe-y: clamp(0.19, var(--tfh-y-ratio), 0.81);
+    left: clamp(calc(var(--tfh-safe-width) / 2 + 5%), var(--tfh-center-x), calc(95% - var(--tfh-safe-width) / 2));
+    inset-block-start: calc(var(--tfh-safe-y) * 100%);
+    inline-size: var(--tfh-safe-width);
+  }
+
+  .tfh__picture,
+  .tfh__image {
+    display: block;
+  }
+
+  .tfh__picture {
+    transform: rotate(var(--tfh-layer-rotation));
+  }
+
+  .tfh__image {
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  .tfh__layer--product .tfh__image {
+    max-block-size: calc(var(--tfh-stage-height) * min(var(--tfh-safe-y), 1 - var(--tfh-safe-y)) * 1.72);
+  }
+
+  .tfh__empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px dashed currentColor;
+    text-align: center;
+    font-size: var(--font-size--sm);
+    overflow-wrap: anywhere;
+  }
+
+  .tfh__wave {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: -1px;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: calc(var(--tfh-curve-height) + 1px);
+    color: var(--tfh-curve-color);
+    pointer-events: none;
+  }
+
+  .tfh__pause {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: max(var(--padding-md), env(safe-area-inset-right));
+    inset-block-end: calc(var(--tfh-curve-height) + var(--padding-sm));
+    inline-size: 44px;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .tfh__pause svg {
+    display: block;
+    inline-size: var(--icon-size-sm);
+    block-size: var(--icon-size-sm);
+  }
+
+  .tfh__pause[hidden],
+  .tfh__play-icon,
+  .tfh[data-motion-paused] .tfh__pause-icon {
+    display: none;
+  }
+
+  .tfh[data-motion-paused] .tfh__cursor {
+    visibility: hidden;
+  }
+
+  .tfh[data-motion-paused] .tfh__play-icon {
+    display: block;
+  }
+
+  @media (min-width: 750px) {
+    .tfh__layer--hide-desktop,
+    .tfh--no-desktop-art .tfh__art {
+      display: none;
+    }
+
+    .tfh--no-desktop-art .tfh__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 749px) {
+    .tfh {
+      --tfh-curve-height: var(--tfh-curve-mobile);
+      --tfh-align: var(--tfh-mobile-align);
+      min-block-size: var(--tfh-min-mobile);
+    }
+
+    .tfh__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--tfh-column-gap);
+      padding-inline: max(var(--tfh-mobile-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+      padding-block: calc(var(--tfh-mobile-padding-block) + var(--tfh-header-offset))
+        calc(var(--tfh-mobile-padding-block) + var(--tfh-curve-height));
+    }
+
+    .tfh__copy {
+      justify-self: var(--tfh-align);
+    }
+
+    .tfh__heading {
+      font-size: clamp(24px, 11vw, var(--tfh-title-mobile));
+      line-height: var(--tfh-line-height-mobile);
+    }
+
+    .tfh__eyebrow {
+      font-size: var(--tfh-eyebrow-mobile);
+    }
+
+    .tfh__description {
+      font-size: var(--tfh-description-mobile);
+    }
+
+    .tfh__art {
+      --tfh-stage-height: clamp(240px, 92vw, max(240px, var(--tfh-art-mobile)));
+      inline-size: min(100%, var(--tfh-art-mobile));
+      margin-inline: auto;
+    }
+
+    .tfh__layer {
+      --tfh-center-x: var(--tfh-layer-mobile-x);
+      --tfh-center-y: var(--tfh-layer-mobile-y);
+      --tfh-image-width: var(--tfh-layer-mobile-width);
+      --tfh-y-ratio: var(--tfh-layer-mobile-y-ratio);
+    }
+
+    .tfh__layer--hide-mobile,
+    .tfh--no-mobile-art .tfh__art {
+      display: none;
+    }
+
+    .tfh[data-animate='true'] .tfh__inner {
+      padding-block-end: calc(var(--tfh-mobile-padding-block) + var(--tfh-curve-height) + 24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tfh :is(.tfh__button, .tfh__pause) {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Turquoise floating hero",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background and layout"
+    },
+    {
+      "type": "color",
+      "id": "bg_start",
+      "label": "Gradient start",
+      "default": "#60A9BF"
+    },
+    {
+      "type": "color",
+      "id": "bg_end",
+      "label": "Gradient end",
+      "default": "#60A9C0"
+    },
+    {
+      "type": "range",
+      "id": "gradient_angle",
+      "label": "Gradient angle",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "default": 90,
+      "unit": "deg"
+    },
+    {
+      "type": "color",
+      "id": "glow",
+      "label": "Radial glow",
+      "default": "#9BF7F7"
+    },
+    {
+      "type": "range",
+      "id": "glow_opacity",
+      "label": "Glow intensity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 100,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "glow_x",
+      "label": "Glow horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 55,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "glow_y",
+      "label": "Glow vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 55,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "glow_size",
+      "label": "t:floating_hero.glow_size",
+      "default": 52,
+      "min": 10,
+      "max": 100,
+      "step": 2,
+      "unit": "%"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:content.background_image"
+    },
+    {
+      "type": "range",
+      "id": "height",
+      "label": "Desktop minimum height",
+      "min": 400,
+      "max": 1200,
+      "step": 10,
+      "default": 730,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile minimum height",
+      "min": 400,
+      "max": 1200,
+      "step": 10,
+      "default": 760,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "viewport_height",
+      "label": "t:floating_hero.viewport_height",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "viewport_mobile",
+      "label": "t:floating_hero.viewport_mobile",
+      "default": 0,
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "t:settings.max_width",
+      "min": 600,
+      "max": 1800,
+      "step": 20,
+      "default": 1800,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Desktop side padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Desktop vertical padding",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "default": 0,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "label": "Mobile side padding",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_y",
+      "label": "Mobile vertical padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "text_column",
+      "label": "Text column share",
+      "min": 25,
+      "max": 60,
+      "step": 1,
+      "default": 42,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Column gap",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "art_height",
+      "label": "Desktop artwork height",
+      "min": 300,
+      "max": 1000,
+      "step": 10,
+      "default": 730,
+      "unit": "px",
+      "info": "Desktop image canvas height at 1856px viewport width."
+    },
+    {
+      "type": "range",
+      "id": "mobile_art_height",
+      "label": "Mobile artwork height",
+      "min": 220,
+      "max": 650,
+      "step": 10,
+      "default": 400,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Text and typography"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text"
+    },
+    {
+      "type": "checkbox",
+      "id": "stars",
+      "label": "Show five stars",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_review",
+      "label": "t:floating_hero.show_review",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "review_rating",
+      "label": "t:floating_hero.review_rating",
+      "default": 5,
+      "min": 1,
+      "max": 5,
+      "step": 0.1
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "accent",
+      "label": "Underlined final heading line"
+    },
+    {
+      "type": "textarea",
+      "id": "animated_words",
+      "label": "t:floating_hero.animated_words"
+    },
+    {
+      "type": "range",
+      "id": "typing_speed",
+      "label": "t:floating_hero.typing_speed",
+      "default": 100,
+      "min": 30,
+      "max": 250,
+      "step": 10,
+      "unit": "ms"
+    },
+    {
+      "type": "range",
+      "id": "deleting_speed",
+      "label": "t:floating_hero.deleting_speed",
+      "default": 60,
+      "min": 20,
+      "max": 160,
+      "step": 10,
+      "unit": "ms"
+    },
+    {
+      "type": "range",
+      "id": "word_pause",
+      "label": "t:floating_hero.word_pause",
+      "default": 1400,
+      "min": 400,
+      "max": 4000,
+      "step": 100,
+      "unit": "ms"
+    },
+    {
+      "type": "checkbox",
+      "id": "cursor",
+      "label": "t:floating_hero.cursor",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "cursor_color",
+      "label": "t:floating_hero.cursor_color"
+    },
+    {
+      "type": "color",
+      "id": "underline_color",
+      "label": "t:floating_hero.underline_color"
+    },
+    {
+      "type": "range",
+      "id": "underline_size",
+      "label": "t:settings.underline_thickness",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "text_width",
+      "label": "Text max width",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "default": 390,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_width",
+      "label": "Heading max width",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "default": 370,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 30,
+      "max": 120,
+      "step": 1,
+      "default": 68,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading",
+      "label": "Mobile heading size",
+      "min": 24,
+      "max": 72,
+      "step": 1,
+      "default": 48,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Heading line height",
+      "min": 75,
+      "max": 150,
+      "step": 1,
+      "default": 84,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "mobile_line_height",
+      "label": "Mobile heading line height",
+      "min": 75,
+      "max": 150,
+      "step": 1,
+      "default": 90,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "weight",
+      "label": "Heading weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "900"
+    },
+    {
+      "type": "range",
+      "id": "tracking",
+      "label": "Heading letter spacing",
+      "min": -5,
+      "max": 5,
+      "step": 1,
+      "default": -3,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Desktop eyebrow size",
+      "min": 10,
+      "max": 26,
+      "step": 1,
+      "default": 15,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow",
+      "label": "Mobile eyebrow size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 13,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Desktop description size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_description",
+      "label": "Mobile description size",
+      "min": 12,
+      "max": 26,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Desktop text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "mobile_align",
+      "label": "Mobile text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "text_gap",
+      "label": "Text spacing",
+      "min": 4,
+      "max": 40,
+      "step": 1,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_color",
+      "label": "Button text",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "hover_bg",
+      "label": "Hover background",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "hover_color",
+      "label": "Hover text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button radius",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 40,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_x",
+      "label": "Button horizontal padding",
+      "min": 8,
+      "max": 64,
+      "step": 1,
+      "default": 30,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_y",
+      "label": "Button vertical padding",
+      "min": 6,
+      "max": 30,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Button font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Wave and motion"
+    },
+    {
+      "type": "checkbox",
+      "id": "wave",
+      "label": "Show bottom wave",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "wave_color",
+      "label": "Wave color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "wave_height",
+      "label": "Desktop wave height",
+      "min": 0,
+      "max": 150,
+      "step": 2,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_wave",
+      "label": "Mobile wave height",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "animate",
+      "label": "Enable floating animation",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Animation duration multiplier",
+      "min": 50,
+      "max": 200,
+      "step": 5,
+      "default": 100,
+      "unit": "%"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image",
+      "name": "Image layer",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alternative text"
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "t:settings.width_desktop",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "Desktop horizontal position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "Desktop vertical position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_width",
+          "label": "Mobile width",
+          "min": 5,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_x",
+          "label": "Mobile horizontal center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_y",
+          "label": "Mobile vertical center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "rotation",
+          "label": "Rotation",
+          "min": -45,
+          "max": 45,
+          "step": 1,
+          "default": 0,
+          "unit": "deg"
+        },
+        {
+          "type": "range",
+          "id": "layer",
+          "label": "Layer order",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "duration",
+          "label": "Animation duration",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 7,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "delay",
+          "label": "Animation delay",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "default": 0,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "travel_x",
+          "label": "Horizontal travel",
+          "min": -30,
+          "max": 30,
+          "step": 1,
+          "default": 5,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "travel_y",
+          "label": "Vertical travel",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "sway",
+          "label": "Rotation movement",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "default": 3,
+          "unit": "deg"
+        },
+        {
+          "type": "checkbox",
+          "id": "motion",
+          "label": "Animate this image",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "desktop",
+          "label": "Show on desktop",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile",
+          "label": "Show on mobile",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "t:content.mobile_media"
+        },
+        {
+          "type": "select",
+          "id": "direction",
+          "label": "t:floating_hero.direction",
+          "default": "up",
+          "options": [
+            {
+              "value": "up",
+              "label": "t:settings.top"
+            },
+            {
+              "value": "down",
+              "label": "t:settings.bottom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "product_image",
+      "name": "t:names.product_image",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:floating_hero.product"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "text",
+          "id": "alt",
+          "label": "Alternative text"
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "t:settings.width_desktop",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "Desktop horizontal position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "Desktop vertical position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_width",
+          "label": "Mobile width",
+          "min": 5,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_x",
+          "label": "Mobile horizontal center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_y",
+          "label": "Mobile vertical center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "rotation",
+          "label": "Rotation",
+          "min": -45,
+          "max": 45,
+          "step": 1,
+          "default": 0,
+          "unit": "deg"
+        },
+        {
+          "type": "range",
+          "id": "layer",
+          "label": "Layer order",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "duration",
+          "label": "Animation duration",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 7,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "delay",
+          "label": "Animation delay",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "default": 0,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "travel_x",
+          "label": "Horizontal travel",
+          "min": -30,
+          "max": 30,
+          "step": 1,
+          "default": 5,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "travel_y",
+          "label": "Vertical travel",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "sway",
+          "label": "Rotation movement",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "default": 3,
+          "unit": "deg"
+        },
+        {
+          "type": "checkbox",
+          "id": "motion",
+          "label": "Animate this image",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "desktop",
+          "label": "Show on desktop",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile",
+          "label": "Show on mobile",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "t:content.mobile_media"
+        },
+        {
+          "type": "select",
+          "id": "direction",
+          "label": "t:floating_hero.direction",
+          "default": "up",
+          "options": [
+            {
+              "value": "up",
+              "label": "t:settings.top"
+            },
+            {
+              "value": "down",
+              "label": "t:settings.bottom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "decorative_image",
+      "name": "t:floating_hero.decorative",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "t:settings.width_desktop",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "x",
+          "label": "Desktop horizontal position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "y",
+          "label": "Desktop vertical position (%)",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_width",
+          "label": "Mobile width",
+          "min": 5,
+          "max": 100,
+          "step": 1,
+          "default": 40,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_x",
+          "label": "Mobile horizontal center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_y",
+          "label": "Mobile vertical center",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "rotation",
+          "label": "Rotation",
+          "min": -45,
+          "max": 45,
+          "step": 1,
+          "default": 0,
+          "unit": "deg"
+        },
+        {
+          "type": "range",
+          "id": "layer",
+          "label": "Layer order",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "range",
+          "id": "duration",
+          "label": "Animation duration",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 7,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "delay",
+          "label": "Animation delay",
+          "min": 0,
+          "max": 15,
+          "step": 1,
+          "default": 0,
+          "unit": "s"
+        },
+        {
+          "type": "range",
+          "id": "travel_x",
+          "label": "Horizontal travel",
+          "min": -30,
+          "max": 30,
+          "step": 1,
+          "default": 5,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "travel_y",
+          "label": "Vertical travel",
+          "min": 0,
+          "max": 40,
+          "step": 1,
+          "default": 12,
+          "unit": "px"
+        },
+        {
+          "type": "range",
+          "id": "sway",
+          "label": "Rotation movement",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "default": 3,
+          "unit": "deg"
+        },
+        {
+          "type": "checkbox",
+          "id": "motion",
+          "label": "Animate this image",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "desktop",
+          "label": "Show on desktop",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "mobile",
+          "label": "Show on mobile",
+          "default": true
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "t:content.mobile_media"
+        },
+        {
+          "type": "select",
+          "id": "direction",
+          "label": "t:floating_hero.direction",
+          "default": "up",
+          "options": [
+            {
+              "value": "up",
+              "label": "t:settings.top"
+            },
+            {
+              "value": "down",
+              "label": "t:settings.bottom"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "max_blocks": 20,
+  "presets": [
+    {
+      "name": "Turquoise floating hero",
+      "blocks": [
+        {
+          "type": "product_image",
+          "settings": {
+            "width": 52,
+            "x": 42,
+            "y": 48,
+            "layer": 6,
+            "mobile_width": 55,
+            "mobile_x": 42,
+            "mobile_y": 48,
+            "rotation": -8
+          }
+        },
+        {
+          "type": "product_image",
+          "settings": {
+            "width": 48,
+            "x": 66,
+            "y": 58,
+            "layer": 4,
+            "mobile_width": 49,
+            "mobile_x": 63,
+            "mobile_y": 58,
+            "rotation": 9,
+            "duration": 9,
+            "delay": 1
+          }
+        },
+        {
+          "type": "decorative_image",
+          "settings": {
+            "width": 18,
+            "x": 17,
+            "y": 19,
+            "layer": 3,
+            "mobile_width": 14,
+            "mobile_x": 18,
+            "mobile_y": 18,
+            "duration": 10,
+            "delay": 2,
+            "direction": "down"
+          }
+        },
+        {
+          "type": "decorative_image",
+          "settings": {
+            "width": 23,
+            "x": 82,
+            "y": 72,
+            "layer": 8,
+            "mobile_width": 20,
+            "mobile_x": 82,
+            "mobile_y": 73,
+            "duration": 11,
+            "delay": 4,
+            "travel_x": -8
+          }
+        }
+      ]
+    }
+  ],
+  "class": "floating-hero-section"
+}
+{% endschema %}

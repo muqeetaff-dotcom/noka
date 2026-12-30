@@ -1,5 +1,10 @@
 
 
+{% comment %}
+  Section contract. Composes Horizon navigation, logo and store actions.
+  @example
+  Enable the floating header in the header group and choose a centered logo.
+{% endcomment %}
 {% liquid
   assign order = 'logo,menu,localization,search,drawer_search,actions'
 
@@ -37,6 +42,11 @@
 
   if transparent and sticky
     assign transparent = 'not-sticky'
+  endif
+
+  # Share Horizon's hero offset calculations while keeping the floating bar opaque.
+  if section.settings.floating_header and section.settings.overlay_home and template.name == 'index' and transparent == blank
+    assign transparent = 'overlay'
   endif
 
   assign text_color_transparent = transparent_text_color_setting | default: settings.page_text_color
@@ -102,10 +112,13 @@
   endif
 
   capture actions
+    if section.settings.floating_header
+      content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'subscription'
+    endif
     render 'header-actions', customer_account_menu: section.settings.customer_account_menu, display_style: section.settings.actions_display_style, section: section
   endcapture
 
-  if shop.customer_accounts_enabled
+  if shop.customer_accounts_enabled or section.settings.floating_header
     assign search_class = 'search-action--hidden-on-drawer'
   endif
 
@@ -133,22 +146,26 @@
       endif
     endif
   endif
+  assign search_display_style = section.settings.actions_display_style
+  if section.settings.floating_header
+    assign search_display_style = 'icon'
+  endif
   capture search
-    render 'search', style: search_style, class: search_class, display_style: section.settings.actions_display_style
+    render 'search', style: search_style, class: search_class, display_style: search_display_style
   endcapture
 
   # Skip drawer search under specific conditions:
   # Always render if search_row is bottom
   # Don't render when shop.customer_accounts_enabled is false and search_position is left and search_style is not none
   assign skip_drawer_search = false
-  if shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
+  if section.settings.floating_header == false and shop.customer_accounts_enabled == false and section.settings.search_position == 'left' and search_style != 'none'
     assign skip_drawer_search = true
   endif
 
   if section.settings.search_row == 'bottom' or search_style != 'none' and skip_drawer_search == false
     # Mobile search duplicate for when search is not in the right order for mobile layout
     capture drawer_search
-      render 'search', class: 'search-action--hidden-on-menu', style: search_style, display_style: section.settings.actions_display_style
+      render 'search', class: 'search-action--hidden-on-menu', style: search_style, display_style: search_display_style
     endcapture
   endif
 
@@ -196,6 +213,9 @@
   endif
 
   assign class = 'header'
+  if section.settings.floating_header
+    assign class = class | append: ' header--floating'
+  endif
 
   if header_height_class
     assign class = class | append: ' ' | append: header_height_class
@@ -341,6 +361,9 @@
   id="header-component"
   class="{{ class }}"
   data-theme-color="rgb({{ section.settings.background_color_top.rgb | default: settings.page_background_color.rgb }})"
+  {% if section.settings.floating_header %}
+    data-floating-width="{{ section.settings.section_width }}"
+  {% endif %}
   data-bubble-style="{{ section.settings.bubble_style }}"
   {% if transparent %}
     transparent="{{ transparent }}"
@@ -360,6 +383,15 @@
     data-header-rows="single"
   {% endif %}
   style="
+    {% if section.settings.floating_header %}
+      --floating-margin: {{ section.settings.floating_margin }}px;
+      --floating-padding: {{ section.settings.floating_padding }}px;
+      --floating-mobile-margin: {{ section.settings.floating_mobile_margin }}px;
+      --floating-mobile-padding: {{ section.settings.floating_mobile_padding }}px;
+      --floating-radius: {{ section.settings.floating_radius }}px;
+      --floating-border: {{ section.settings.border_width }}px solid {{ section.settings.bottom_border_color | default: 'var(--color-border)' }};
+      --floating-cart-radius: {{ section.settings.cart_radius }}px;
+    {% endif %}
     --color-background-top-row: rgba({{ section.settings.background_color_top.rgba | default: settings.page_background_color.rgba }});
     --color-background-bottom-row: rgba({{ section.settings.background_color_bottom.rgba | default: settings.page_background_color.rgba }});
     {% if transparent and text_color_transparent != blank %}
@@ -435,7 +467,11 @@
           assign border_bottom_color_setting_id = 'bottom_border_color'
       endcase
 
-      assign style = '--border-bottom-width: [width]px; ' | replace: '[width]', section.settings[border_bottom_setting_id]
+      assign row_border_width = section.settings[border_bottom_setting_id]
+      if section.settings.floating_header and border_bottom_setting_id == 'border_width'
+        assign row_border_width = 0
+      endif
+      assign style = '--border-bottom-width: [width]px; ' | replace: '[width]', row_border_width
 
       assign border_bottom_color_value = section.settings[border_bottom_color_setting_id]
       if border_bottom_color_value != blank
@@ -445,7 +481,11 @@
       if row == 'top'
         assign custom_color_styles = true
         assign class = class | append: row_class
-        assign style = style | append: '--border-bottom-width-mobile: [width]px; ' | replace: '[width]', section.settings.border_width
+        assign mobile_border_width = section.settings.border_width
+        if section.settings.floating_header
+          assign mobile_border_width = 0
+        endif
+        assign style = style | append: '--border-bottom-width-mobile: [width]px; ' | replace: '[width]', mobile_border_width
 
         assign mobile_border_color = section.settings.bottom_border_color | default: 'var(--color-border)'
         assign style = style | append: '--border-bottom-color-mobile: [color]; ' | replace: '[color]', mobile_border_color
@@ -496,6 +536,7 @@
       {{ navigation_bar }}
     </div>
   {% endif %}
+  {% content_for 'block', type: '_header-menu', id: 'header-menu', variant: 'product_mega' %}
 </header-component>
 
 <script
@@ -551,7 +592,14 @@
     }
   }
 
-  .header[transparent] {
+  .header[transparent='overlay'] {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--layer-overlay);
+  }
+
+  .header[transparent]:not([transparent='overlay']) {
     --language-button-background-color: transparent;
     --language-button-border-color: transparent;
     --header-content-transition-timing: calc(var(--submenu-animation-speed) - var(--animation-speed-fast))
@@ -1251,6 +1299,212 @@
     font-family: var(--menu-localization-font);
     font-size: var(--menu-localization-font-size);
   }
+
+  /* Keep the gutter inside Horizon's measured header, including while sticky. */
+  .header--floating {
+    --floating-inset: var(--floating-margin);
+    --floating-pad: var(--floating-padding);
+    --floating-control: 48px;
+    --floating-gap: clamp(8px, 1.4vw, 24px);
+
+    inline-size: calc(100% - 2 * var(--floating-inset));
+    margin-inline: auto;
+    padding-block-start: var(--floating-inset);
+
+    &.header--compact {
+      --floating-control: 44px;
+    }
+
+    &[data-floating-width='page-width'] {
+      max-inline-size: var(--page-content-width);
+    }
+
+    .header__underlay {
+      inset-block-start: var(--floating-inset);
+      border-radius: var(--floating-radius);
+      pointer-events: none;
+    }
+
+    .header__underlay-closed {
+      height: max(0px, calc(var(--closed-underlay-height, 100%) - var(--floating-inset)));
+      box-shadow: 0 2px 8px rgb(var(--color-foreground-rgb) / var(--opacity-10));
+    }
+
+    .header__underlay-closed::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: var(--floating-border);
+      border-radius: inherit;
+    }
+
+    &:is([transparent='always'], [transparent='not-sticky']):not([data-sticky-state='active']):not(:has(.menu-list__link:hover, header-menu[aria-expanded='true'])) .header__underlay-closed::before {
+      display: none;
+    }
+
+    .header__underlay-open {
+      height: max(0px, calc(var(--full-open-header-height) - var(--floating-inset)));
+    }
+
+    .header__row {
+      --header-padding: var(--floating-pad);
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .header__row .header__columns {
+      grid-column: 1 / -1;
+      padding-inline: var(--floating-pad);
+      column-gap: var(--floating-gap);
+    }
+
+    .header__row--top .header__columns {
+      min-block-size: calc(var(--floating-control) + 2 * var(--floating-pad));
+    }
+
+    .header__column,
+    .header-menu,
+    .header-menu__inner,
+    .overflow-menu,
+    .header-logo,
+    .header-logo > span {
+      min-inline-size: 0;
+    }
+
+    .header__column {
+      gap: var(--floating-gap);
+    }
+
+    &[data-menu-style='menu'] .header__columns:has(.header__column--center .header-logo) {
+      --header-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+
+    .header-logo {
+      inline-size: min(var(--floating-logo-width), 24vw);
+      max-inline-size: 100%;
+      font-size: clamp(1.125rem, 2vw, 1.75rem);
+      font-weight: var(--font-heading--weight);
+      text-align: center;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+
+    .header-logo__image {
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: var(--floating-control);
+    }
+
+    .header-logo > span:has(img) {
+      inline-size: 100%;
+    }
+
+    .header__subscription {
+      display: flex;
+      align-items: center;
+      min-block-size: 44px;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+      color: var(--color-foreground);
+      text-decoration: none;
+      transition: opacity var(--animation-speed) var(--animation-easing);
+    }
+
+    .header__subscription:hover {
+      opacity: var(--opacity-subdued-text);
+    }
+
+    .header__column--right header-actions {
+      align-items: center;
+      gap: var(--floating-gap);
+      flex-shrink: 0;
+      margin-inline: 0;
+    }
+
+    .header__column .search-action {
+      margin-inline: 0;
+    }
+
+    .header__column--right .search-action {
+      flex-shrink: 0;
+    }
+
+    @media screen and (min-width: 750px) and (max-width: 989px) {
+      --floating-gap: var(--gap-xs);
+
+      .header-logo {
+        inline-size: min(var(--floating-logo-width), 14vw);
+      }
+
+      .header__subscription {
+        text-align: end;
+        line-height: 1.15;
+      }
+    }
+  }
+
+  /* Horizon selects the drawer on touch screens and when the inline menu runs out of room. */
+  #header-component.header--floating[data-menu-style='drawer'] .header__columns {
+    grid-column: 1 / -1;
+    padding: var(--floating-pad);
+    column-gap: 0;
+  }
+
+  .header--floating[data-menu-style='drawer'] .header__drawer {
+    --header-drawer-min-height: var(--floating-control);
+    grid-area: leftA;
+  }
+
+  .header--floating[data-menu-style='drawer'] .header-logo {
+    justify-self: center;
+  }
+
+  .header--floating[data-menu-style='drawer'] .header__subscription {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    #header-component.header--floating {
+      --floating-inset: min(var(--floating-mobile-margin), 4vw);
+      --floating-pad: min(var(--floating-mobile-padding), 3vw);
+      --floating-control: 44px;
+
+      .header__columns {
+        --header-template-columns: 44px 44px minmax(0, 1fr) 44px 44px;
+        padding: var(--floating-pad);
+        column-gap: 0;
+      }
+
+      .header__drawer {
+        --header-drawer-min-height: 44px;
+        grid-area: leftA;
+      }
+
+      .header__icon--summary {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+      }
+
+      .header-logo {
+        inline-size: min(var(--floating-mobile-logo-width), calc(100% - 24px));
+        justify-self: center;
+        font-size: clamp(0.875rem, 4.6vw, 1.25rem);
+      }
+
+      .header__subscription {
+        display: none;
+      }
+
+      header-actions {
+        grid-column: rightA-start / rightB-end;
+        gap: 0;
+      }
+
+      .search-action {
+        grid-area: leftB;
+      }
+    }
+  }
 {% endstylesheet %}
 
 {% unless request.design_mode %}
@@ -1268,6 +1522,89 @@
   "tag": "header",
   "class": "header-section",
   "settings": [
+    {
+      "type": "header",
+      "content": "t:settings.floating_header"
+    },
+    {
+      "type": "checkbox",
+      "id": "floating_header",
+      "label": "t:settings.floating_header",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "overlay_home",
+      "label": "t:settings.overlay_home",
+      "default": true,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "floating_margin",
+      "label": "t:content.margin",
+      "min": 0,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "floating_padding",
+      "label": "t:content.padding_desktop",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 10,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "floating_mobile_margin",
+      "label": "t:settings.floating_mobile_margin",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "floating_mobile_padding",
+      "label": "t:settings.floating_mobile_padding",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 6,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "floating_radius",
+      "label": "t:settings.border_radius",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 20,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
+    {
+      "type": "range",
+      "id": "cart_radius",
+      "label": "t:settings.cart_radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 12,
+      "visible_if": "{{ section.settings.floating_header }}"
+    },
     {
       "type": "header",
       "content": "t:content.logo"
@@ -1728,7 +2065,7 @@
     },
     {
       "type": "header",
-      "content": "t:content.cart_bubble"
+      "content": "t:settings.cart_button_badge"
     },
     {
       "type": "select",

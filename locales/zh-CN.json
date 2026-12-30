@@ -29,6 +29,8 @@
     "slider_label": "滑块"
   },
   "accessibility": {
+    "pause_hero_animation": "暂停动画",
+    "play_hero_animation": "播放动画",
     "play_model": "演示 3D 模型",
     "play_video": "播放视频",
     "unit_price": "单价",

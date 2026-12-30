@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Pausa l’animació",
+    "play_hero_animation": "Reprodueix l’animació",
     "account": "Compte",
     "active_filters": "Filtres actius:",
     "cart": "Carretó",

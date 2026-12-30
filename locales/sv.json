@@ -29,6 +29,8 @@
     "slider_label": "Bild"
   },
   "accessibility": {
+    "pause_hero_animation": "Pausa animeringen",
+    "play_hero_animation": "Spela upp animeringen",
     "play_model": "Spela 3D-modell",
     "play_video": "Spela video",
     "unit_price": "Enhetspris",

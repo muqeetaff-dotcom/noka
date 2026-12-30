@@ -29,6 +29,8 @@
     "slider_label": "Jazdec"
   },
   "accessibility": {
+    "play_hero_animation": "Prehrať animáciu",
+    "pause_hero_animation": "Pozastaviť animáciu",
     "play_model": "Prehrať 3D model",
     "play_video": "Prehrať video",
     "unit_price": "Jednotková cena",

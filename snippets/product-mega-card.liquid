@@ -1,0 +1,48 @@
+{% doc %}
+  Renders a whole-card product link with optional menu-specific metafields.
+  @param {product} product - The product displayed in the menu.
+  @param {string} sizes - Responsive image sizes for the configured grid.
+  @param {string} [text_color] - The preferred text color for the menu.
+  @example
+  {% render 'product-mega-card', product: product, sizes: '(min-width: 990px) 24vw, 45vw' %}
+{% enddoc %}
+{% liquid
+  assign image = product.featured_image
+  assign menu_image = product.metafields.custom.menu_image.value
+  if menu_image.media_type == 'image'
+    assign image = menu_image.preview_image
+  endif
+  assign subtitle = product.metafields.custom.menu_subtitle.value
+  assign card_color = product.metafields.custom.menu_card_color
+  if card_color.type == 'color' and card_color.value != blank
+    assign preferred_color = text_color | default: settings.page_text_color | default: '#222222'
+    assign contrast = card_color.value | color_contrast: preferred_color
+    if contrast < 4.5
+      assign black_contrast = card_color.value | color_contrast: '#000000'
+      if black_contrast >= 4.5
+        assign preferred_color = '#000000'
+      else
+        assign preferred_color = '#ffffff'
+      endif
+    endif
+  endif
+%}
+<a
+  class="product-mega__card"
+  href="{{ product.url | escape }}"
+  {% if card_color.type == 'color' and card_color.value != blank %}
+    style="--pm-product-color: {{ card_color.value }}; --pm-product-text: {{ preferred_color }};"
+  {% endif %}
+>
+  <span class="product-mega__copy">
+    <span class="product-mega__title">{{ product.title | escape }}</span>
+    {% if subtitle != blank %}
+      <span class="product-mega__subtitle">{{ subtitle | escape }}</span>
+    {% endif %}
+  </span>
+  {% if image != blank %}
+    <span class="product-mega__media">
+      {{ image | image_url: width: 768 | image_tag: widths: '160, 240, 360, 480, 640, 768', sizes: sizes, loading: 'lazy', alt: '' }}
+    </span>
+  {% endif %}
+</a>

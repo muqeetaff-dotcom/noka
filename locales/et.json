@@ -9,6 +9,8 @@
  */
 {
   "accessibility": {
+    "pause_hero_animation": "Peata animatsioon",
+    "play_hero_animation": "Esita animatsioon",
     "account": "Konto",
     "active_filters": "Aktiivsed filtrid:",
     "cart": "Ostukorv",

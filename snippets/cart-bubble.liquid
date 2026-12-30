@@ -1,7 +1,9 @@
 {%- doc -%}
-  @param [limit] - {number}
+  @param {number} [limit] - Hide counts at or above this value in badge mode.
+  @param {boolean} [inline_count] - Show the full quantity, including zero, beside the bag.
 
-  The maximum number of items to display. Anything above shows as "99+".
+  @example
+  {% render 'cart-bubble', inline_count: true %}
 
   Colors: reads --cart-bubble-background / --cart-bubble-text from an ancestor. Falls back to a contrasting pair
   computed from the palette foreground when unset.
@@ -14,7 +16,8 @@
 
 <div
   ref="cartBubble"
-  class="cart-bubble{% if cart == empty %} visually-hidden{% endif %}"
+  {% if inline_count %}data-inline-count{% endif %}
+  class="cart-bubble{% if cart == empty and inline_count != true %} visually-hidden{% endif %}"
   style="--cart-bubble-background-fallback: {{ bubble_bg_fallback }}; --cart-bubble-text-fallback: {{ bubble_text_fallback }};"
   {% assign item_count = cart.item_count %}
   {% if item_count <= 99 %}
@@ -28,12 +31,12 @@
     class="cart-bubble__text"
   >
     <span
-      class="cart-bubble__text-count{% if cart == empty %} hidden{% endif %}"
+      class="cart-bubble__text-count{% if cart == empty and inline_count != true %} hidden{% endif %}"
       ref="cartBubbleCount"
       aria-hidden="true"
       data-testid="cart-bubble"
     >
-      {%- if limit == blank or cart.item_count < limit %}
+      {%- if inline_count or limit == blank or cart.item_count < limit %}
         {{- cart.item_count -}}
       {%- endif -%}
     </span>

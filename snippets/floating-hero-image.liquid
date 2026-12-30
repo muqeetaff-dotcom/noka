@@ -1,0 +1,91 @@
+{% doc %}
+  Renders a responsive product or decorative layer for the floating hero.
+  @param {block} block - The layer settings and editor attributes.
+  @param {image} [image] - The resolved desktop image.
+  @param {number} content_width - Maximum width of the hero content in pixels.
+  @param {number} text_column - Desktop text column percentage.
+  @param {number} speed - Animation duration multiplier as a percentage.
+  @param {boolean} [priority] - Whether this layer is a candidate for LCP.
+  @example
+  {% render 'floating-hero-image', block: block, image: block.settings.image, content_width: 1200, text_column: 42, speed: 100 %}
+{% enddoc %}
+
+{% liquid
+  assign layer = block.settings
+  assign mobile_image = layer.mobile_image
+  assign image = image | default: mobile_image
+  assign alt_text = layer.alt | default: image.alt
+  assign image_width = 100 | minus: text_column | times: layer.width | divided_by: 100.0
+  assign desktop_pixels = content_width | times: image_width | divided_by: 100.0 | ceil
+  assign max_stage_px = desktop_pixels | append: 'px'
+  assign image_sizes = '(max-width: 749px) ' | append: layer.mobile_width | append: 'vw, min(' | append: image_width | append: 'vw, ' | append: max_stage_px | append: ')'
+  assign image_widths = '120,180,240,360,480,640,800,1000,1280,1600' | split: ','
+  assign interval = layer.duration | times: speed | divided_by: 100.0
+  assign loading = 'lazy'
+  assign fetch_priority = 'auto'
+  if priority
+    assign loading = 'eager'
+    assign fetch_priority = 'high'
+  endif
+  if block.type == 'decorative_image'
+    assign alt_text = ''
+  endif
+%}
+
+{% if image != blank or request.design_mode %}
+  <div
+    class="tfh__layer{% if block.type == 'product_image' %} tfh__layer--product{% endif %}{% unless layer.desktop %} tfh__layer--hide-desktop{% endunless %}{% unless layer.mobile %} tfh__layer--hide-mobile{% endunless %}"
+    style="
+      --tfh-layer-x: {{ layer.x }}%;
+      --tfh-layer-y: {{ layer.y }}%;
+      --tfh-layer-y-ratio: {{ layer.y | divided_by: 100.0 }};
+      --tfh-layer-width: {{ layer.width }}%;
+      --tfh-layer-mobile-x: {{ layer.mobile_x }}%;
+      --tfh-layer-mobile-y: {{ layer.mobile_y }}%;
+      --tfh-layer-mobile-y-ratio: {{ layer.mobile_y | divided_by: 100.0 }};
+      --tfh-layer-mobile-width: {{ layer.mobile_width }}%;
+      --tfh-layer-rotation: {{ layer.rotation }}deg;
+      --tfh-layer-order: {{ layer.layer }};
+    "
+    {{ block.shopify_attributes }}
+  >
+    <div
+      class="tfh__motion"
+      {% if image != blank and layer.motion %}
+        ref="floating[]"
+        data-duration="{{ interval }}"
+        data-phase="{{ layer.delay }}"
+        data-x="{{ layer.travel_x }}"
+        data-y="{{ layer.travel_y }}"
+        data-rotation="{{ layer.sway }}"
+        data-direction="{{ layer.direction | default: 'up' }}"
+      {% endif %}
+    >
+      {% if image != blank %}
+        <picture class="tfh__picture">
+          {% if mobile_image != blank and mobile_image != image %}
+            <source
+              media="(max-width: 749px)"
+              sizes="{{ layer.mobile_width }}vw"
+              srcset="
+                {%- for item in image_widths -%}
+                  {%- assign size = item | plus: 0 -%}
+                  {%- if size >= mobile_image.width -%}
+                    {{ mobile_image | image_url: width: mobile_image.width }} {{ mobile_image.width }}w
+                    {%- break -%}
+                  {%- endif -%}
+                  {{ mobile_image | image_url: width: size }} {{ size }}w{% unless forloop.last %}, {% endunless %}
+                {%- endfor -%}
+              "
+              width="{{ mobile_image.width }}"
+              height="{{ mobile_image.height }}"
+            >
+          {% endif %}
+          {{ image | image_url: width: 1600 | image_tag: widths: '120, 180, 240, 360, 480, 640, 800, 1000, 1280, 1600', sizes: image_sizes, loading: loading, fetchpriority: fetch_priority, alt: alt_text, class: 'tfh__image' }}
+        </picture>
+      {% else %}
+        <div class="tfh__empty">{{ layer.alt | default: ' ' | escape }}</div>
+      {% endif %}
+    </div>
+  </div>
+{% endif %}

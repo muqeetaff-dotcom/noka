@@ -29,6 +29,8 @@
     "slider_label": "Cursor"
   },
   "accessibility": {
+    "play_hero_animation": "Redă animația",
+    "pause_hero_animation": "Întrerupe animația",
     "play_model": "Redă modelul 3D",
     "play_video": "Redă videoclipul",
     "unit_price": "Preț unitar",

@@ -8,6 +8,50 @@
  * ------------------------------------------------------------
  */
 {
+  "floating_hero": {
+    "viewport_height": "Desktop viewport height (0 uses pixel height)",
+    "viewport_mobile": "Mobile viewport height (0 uses pixel height)",
+    "glow_size": "Glow width",
+    "show_review": "Show review",
+    "review_rating": "Review rating",
+    "animated_words": "Additional animated words (one per line)",
+    "typing_speed": "Typing time per character",
+    "deleting_speed": "Deleting time per character",
+    "word_pause": "Hold time between words",
+    "cursor": "Blinking cursor",
+    "cursor_color": "Cursor color",
+    "underline_color": "Underline color",
+    "direction": "Vertical movement direction",
+    "product": "Product for featured image fallback",
+    "decorative": "Decorative image"
+  },
+  "product_mega": {
+    "name": "Product mega menu",
+    "enabled": "Enable product mega menu",
+    "categories": "Category menu",
+    "trigger": "Shop button label",
+    "category_width": "Category panel width",
+    "height": "Product panel height",
+    "max_height": "Product panel maximum height",
+    "columns": "Desktop columns",
+    "tablet_columns": "Tablet columns",
+    "active": "Active category and Shop button background",
+    "card_color": "Default card background",
+    "image_size": "Product image width",
+    "title_size": "Product title size",
+    "title_font": "Product title font",
+    "subtitle_size": "Product subtitle size",
+    "subtitle_font": "Product subtitle font",
+    "cta_label": "Bottom CTA label",
+    "cta_background": "CTA background",
+    "cta_text": "CTA text",
+    "lift": "Card hover lift",
+    "image_lift": "Image hover lift",
+    "rotation": "Image hover rotation",
+    "scale": "Image hover scale",
+    "arrow_color": "Arrow color",
+    "arrow_size": "Arrow size"
+  },
   "categories": {
     "banners": "Banners",
     // Category for fundamental content blocks (text, images, buttons)
@@ -748,6 +792,13 @@
     "below_media": "Below media"
   },
   "settings": {
+    "cart_button_badge": "Cart button and badge",
+    "floating_header": "Floating header",
+    "overlay_home": "Overlay the homepage hero",
+    "floating_mobile_margin": "Mobile outer margin",
+    "floating_mobile_padding": "Mobile inner padding",
+    "cart_radius": "Cart button corner radius",
+    "subscription_url": "Subscription link",
     "accordion": "Accordion",
     "account": "Account",
     "actions_display_style": "Menu style",
