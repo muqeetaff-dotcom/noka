@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Pozice · Na celou obrazovku",
+    "spin": "360° · Animace",
     "viewport_height": "Výška na počítači · Na celou obrazovku",
     "viewport_mobile": "Výška na mobilu · Na celou obrazovku",
     "glow_size": "Stín · Šířka",

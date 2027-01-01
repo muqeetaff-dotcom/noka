@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Pozicija · Ceo ekran",
+    "spin": "360° · Animacija",
     "viewport_height": "Visina na desktopu · Ceo ekran",
     "viewport_mobile": "Visina na mobilnom uređaju · Ceo ekran",
     "glow_size": "Senka · Širina",

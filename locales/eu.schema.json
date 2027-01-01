@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Kokapena · Pantaila osoa",
+    "spin": "360° · Animazioa",
     "viewport_height": "Mahaigainerako altuera · Pantaila osoa",
     "viewport_mobile": "Mugikorrerako altuera · Pantaila osoa",
     "glow_size": "Itzala · Zabalera",

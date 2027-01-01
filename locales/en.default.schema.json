@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Position across the full hero",
+    "spin": "Rotate continuously (360 degrees)",
     "viewport_height": "Desktop viewport height (0 uses pixel height)",
     "viewport_mobile": "Mobile viewport height (0 uses pixel height)",
     "glow_size": "Glow width",

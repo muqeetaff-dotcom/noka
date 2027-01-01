@@ -32,6 +32,7 @@
       "block_order": [
         "announcement_BxgCk9"
       ],
+      "disabled": true,
       "name": "t:names.announcement_bar",
       "settings": {
         "speed": 5,
@@ -41,6 +42,55 @@
         "divider_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 15,
         "padding-block-end": 15
+      }
+    },
+    "announcement_marquee_3LTaRg": {
+      "type": "announcement-marquee",
+      "blocks": {
+        "message_gFTHGg": {
+          "type": "message",
+          "settings": {
+            "text": "SHOP NOW",
+            "link": ""
+          }
+        },
+        "message_m9kQXL": {
+          "type": "message",
+          "settings": {
+            "text": "SUBSCRIBE & SAVE 10%",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "message_gFTHGg",
+        "message_m9kQXL"
+      ],
+      "name": "Announcement marquee",
+      "settings": {
+        "background": "#B0499D",
+        "text_color": "#FFFFFF",
+        "hover_color": "#F6D8ED",
+        "border_color": "#8D357D",
+        "border_width": 0,
+        "custom_font": false,
+        "font": "assistant_n7",
+        "font_weight": 700,
+        "letter_spacing": 0,
+        "uppercase": true,
+        "underline_links": false,
+        "font_size": 14,
+        "gap": 30,
+        "padding": 10,
+        "speed": 60,
+        "mobile_font_size": 12,
+        "mobile_gap": 24,
+        "mobile_padding": 8,
+        "mobile_speed": 45,
+        "direction": "left",
+        "pause_on_hover": true,
+        "show_pause_button": false,
+        "accessibility_label": "Store announcements"
       }
     },
     "header_section": {
@@ -191,6 +241,7 @@
   },
   "order": [
     "header_announcements_9jGBFp",
+    "announcement_marquee_3LTaRg",
     "header_section"
   ]
 }

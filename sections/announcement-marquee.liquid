@@ -1,0 +1,360 @@
+{% liquid
+  assign marquee_id = 'AnnouncementMarquee-' | append: section.id
+%}
+
+{% style %}
+  {% if section.settings.custom_font %}
+    {{ section.settings.font | font_face: font_display: 'swap' }}
+  {% endif %}
+
+  #{{ marquee_id }} {
+    --marquee-gap: {{ section.settings.gap }}px;
+    --marquee-size: {{ section.settings.font_size }}px;
+    --marquee-padding: {{ section.settings.padding }}px;
+    --marquee-duration: 20s;
+    --marquee-text: {{ section.settings.text_color }};
+    --marquee-hover: {{ section.settings.hover_color }};
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    background: {{ section.settings.background }};
+    color: var(--marquee-text);
+    border-top: {{ section.settings.border_width }}px solid {{ section.settings.border_color }};
+    border-bottom: {{ section.settings.border_width }}px solid {{ section.settings.border_color }};
+    {% if section.settings.custom_font %}
+      font-family: {{ section.settings.font.family }}, {{ section.settings.font.fallback_families }};
+      font-style: {{ section.settings.font.style }};
+    {% else %}
+      font-family: inherit;
+    {% endif %}
+  }
+
+  #{{ marquee_id }} .announcement-marquee__viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  #{{ marquee_id }} .announcement-marquee__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    max-width: none;
+    padding: var(--marquee-padding) 0;
+    margin: 0;
+  }
+
+  #{{ marquee_id }} .announcement-marquee__track.is-ready {
+    animation: marquee-{{ section.id }} var(--marquee-duration) linear infinite;
+    {% if section.settings.direction == 'right' %}
+      animation-direction: reverse;
+    {% endif %}
+  }
+
+  #{{ marquee_id }} .announcement-marquee__group,
+  #{{ marquee_id }} .announcement-marquee__cycle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  #{{ marquee_id }} .announcement-marquee__item {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    padding-inline: calc(var(--marquee-gap) / 2);
+    font-size: var(--marquee-size);
+    font-weight: {{ section.settings.font_weight }};
+    letter-spacing: {{ section.settings.letter_spacing }}px;
+    line-height: 1.4;
+    white-space: nowrap;
+    text-transform: {% if section.settings.uppercase %}uppercase{% else %}none{% endif %};
+    color: var(--marquee-text);
+  }
+
+  #{{ marquee_id }} .announcement-marquee__item a {
+    display: inline-block;
+    color: inherit;
+    font: inherit;
+    text-decoration: {% if section.settings.underline_links %}underline{% else %}none{% endif %};
+    transition: color 180ms ease;
+  }
+
+  #{{ marquee_id }} .announcement-marquee__item a:hover,
+  #{{ marquee_id }} .announcement-marquee__item a:focus-visible {
+    color: var(--marquee-hover);
+  }
+
+  #{{ marquee_id }} .announcement-marquee__item a:focus-visible,
+  #{{ marquee_id }} .announcement-marquee__pause:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  #{{ marquee_id }}[data-paused="true"] .announcement-marquee__track,
+  #{{ marquee_id }} .announcement-marquee__viewport:focus-within .announcement-marquee__track {
+    animation-play-state: paused;
+  }
+
+  {% if section.settings.pause_on_hover %}
+    @media (hover: hover) {
+      #{{ marquee_id }}:hover .announcement-marquee__track {
+        animation-play-state: paused;
+      }
+    }
+  {% endif %}
+
+  #{{ marquee_id }} .announcement-marquee__pause {
+    flex: 0 0 auto;
+    align-self: stretch;
+    padding: 0 12px;
+    border: 0;
+    border-inline-start: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+  }
+
+  #{{ marquee_id }} .announcement-marquee__pause[hidden] {
+    display: none;
+  }
+
+  @keyframes marquee-{{ section.id }} {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media screen and (max-width: 749px) {
+    #{{ marquee_id }} {
+      --marquee-gap: {{ section.settings.mobile_gap }}px;
+      --marquee-size: {{ section.settings.mobile_font_size }}px;
+      --marquee-padding: {{ section.settings.mobile_padding }}px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ marquee_id }} .announcement-marquee__track {
+      animation: none !important;
+      transform: none !important;
+    }
+    #{{ marquee_id }} .announcement-marquee__viewport {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #{{ marquee_id }} .announcement-marquee__viewport::-webkit-scrollbar {
+      display: none;
+    }
+    #{{ marquee_id }} [data-marquee-copy],
+    #{{ marquee_id }} .announcement-marquee__pause {
+      display: none !important;
+    }
+  }
+{% endstyle %}
+
+{% if section.blocks.size > 0 %}
+  <custom-announcement-marquee
+    id="{{ marquee_id }}"
+    data-speed="{{ section.settings.speed }}"
+    data-mobile-speed="{{ section.settings.mobile_speed }}"
+    data-mobile-breakpoint="749"
+    data-paused="false"
+    role="region"
+    aria-label="{{ section.settings.accessibility_label | escape }}"
+  >
+    <div class="announcement-marquee__viewport">
+      <div class="announcement-marquee__track">
+        <div class="announcement-marquee__group">
+          <div class="announcement-marquee__cycle">
+            {% for block in section.blocks %}
+              {% if block.settings.text != blank %}
+                <div class="announcement-marquee__item" {{ block.shopify_attributes }}>
+                  {% if block.settings.link != blank %}
+                    <a href="{{ block.settings.link | escape }}">{{ block.settings.text | escape }}</a>
+                  {% else %}
+                    <span>{{ block.settings.text | escape }}</span>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% if section.settings.show_pause_button %}
+      <button class="announcement-marquee__pause" type="button" aria-label="Pause announcements" hidden>Ⅱ</button>
+    {% endif %}
+  </custom-announcement-marquee>
+{% endif %}
+
+<script>
+  (() => {
+    if (customElements.get('custom-announcement-marquee')) return;
+
+    class CustomAnnouncementMarquee extends HTMLElement {
+      connectedCallback() {
+        this.viewport = this.querySelector('.announcement-marquee__viewport');
+        this.track = this.querySelector('.announcement-marquee__track');
+        this.group = this.querySelector('.announcement-marquee__group');
+        this.cycle = this.querySelector('.announcement-marquee__cycle');
+        this.button = this.querySelector('.announcement-marquee__pause');
+        if (!this.viewport || !this.track || !this.group || !this.cycle) return;
+
+        this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        this.schedule = () => {
+          cancelAnimationFrame(this.frame);
+          this.frame = requestAnimationFrame(() => this.build());
+        };
+
+        this.toggle = () => {
+          const paused = this.dataset.paused !== 'true';
+          this.dataset.paused = String(paused);
+          if (this.button) {
+            this.button.textContent = paused ? '▶' : 'Ⅱ';
+            this.button.setAttribute('aria-label', paused ? 'Play announcements' : 'Pause announcements');
+          }
+        };
+
+        this.button?.addEventListener('click', this.toggle);
+        this.motion.addEventListener?.('change', this.schedule);
+        window.addEventListener('resize', this.schedule);
+
+        if ('ResizeObserver' in window) {
+          this.observer = new ResizeObserver(this.schedule);
+          this.observer.observe(this.viewport);
+          this.observer.observe(this.cycle);
+        }
+        if (document.fonts?.ready) {
+          document.fonts.ready.then(() => {
+            if (this.isConnected) this.schedule();
+          });
+        }
+        this.schedule();
+      }
+
+      cloneContent(source) {
+        const copy = source.cloneNode(true);
+        copy.setAttribute('data-marquee-copy', '');
+        copy.setAttribute('aria-hidden', 'true');
+
+        [copy, ...copy.querySelectorAll('*')].forEach((node) => {
+          node.removeAttribute('id');
+          node.removeAttribute('data-shopify-editor-block');
+          if (node.matches('a, button, input, select, textarea, [tabindex]')) {
+            node.setAttribute('tabindex', '-1');
+          }
+        });
+
+        return copy;
+      }
+
+      build() {
+        this.track.classList.remove('is-ready');
+        this.track.querySelectorAll('[data-marquee-copy]').forEach((copy) => copy.remove());
+        if (this.button) this.button.hidden = true;
+
+        if (this.motion.matches) return;
+
+        const viewportWidth = this.viewport.getBoundingClientRect().width;
+        const cycleWidth = this.cycle.getBoundingClientRect().width;
+        if (!viewportWidth || !cycleWidth) return;
+
+        // Fill one complete group, so even ultra-wide screens have no empty gap.
+        const copies = Math.ceil(viewportWidth / cycleWidth);
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 1; i < copies; i++) {
+          fragment.appendChild(this.cloneContent(this.cycle));
+        }
+
+        this.group.appendChild(fragment);
+        this.track.appendChild(this.cloneContent(this.group));
+
+        const mobile = window.innerWidth <= Number(this.dataset.mobileBreakpoint);
+        const speed = Number(mobile ? this.dataset.mobileSpeed : this.dataset.speed) || 60;
+        const groupWidth = this.group.getBoundingClientRect().width;
+        this.style.setProperty('--marquee-duration', groupWidth / speed + 's');
+        this.track.classList.add('is-ready');
+
+        if (this.button) this.button.hidden = false;
+      }
+
+      disconnectedCallback() {
+        cancelAnimationFrame(this.frame);
+        this.observer?.disconnect();
+        this.button?.removeEventListener('click', this.toggle);
+        this.motion?.removeEventListener?.('change', this.schedule);
+        window.removeEventListener('resize', this.schedule);
+      }
+    }
+
+    customElements.define('custom-announcement-marquee', CustomAnnouncementMarquee);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Announcement marquee",
+  "tag": "section",
+  "class": "announcement-marquee-section",
+  "max_blocks": 20,
+  "settings": [
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "background", "label": "Background", "default": "#A54495" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#FFFFFF" },
+    { "type": "color", "id": "hover_color", "label": "Link hover", "default": "#F6D8ED" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#8D357D" },
+    { "type": "range", "id": "border_width", "label": "Border width", "min": 0, "max": 5, "step": 1, "unit": "px", "default": 0 },
+    { "type": "header", "content": "Typography" },
+    { "type": "checkbox", "id": "custom_font", "label": "Use custom font", "default": false },
+    { "type": "font_picker", "id": "font", "label": "Custom font", "default": "assistant_n7" },
+    { "type": "range", "id": "font_weight", "label": "Font weight", "min": 400, "max": 900, "step": 100, "default": 700 },
+    { "type": "range", "id": "letter_spacing", "label": "Letter spacing", "min": -1, "max": 3, "step": 0.1, "unit": "px", "default": 0 },
+    { "type": "checkbox", "id": "uppercase", "label": "Uppercase text", "default": true },
+    { "type": "checkbox", "id": "underline_links", "label": "Underline links", "default": false },
+    { "type": "header", "content": "Desktop" },
+    { "type": "range", "id": "font_size", "label": "Font size", "min": 10, "max": 32, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "gap", "label": "Space between items", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "padding", "label": "Vertical padding", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "speed", "label": "Scrolling speed (pixels/second)", "min": 10, "max": 150, "step": 5, "default": 60 },
+    { "type": "header", "content": "Mobile" },
+    { "type": "range", "id": "mobile_font_size", "label": "Font size", "min": 10, "max": 28, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "mobile_gap", "label": "Space between items", "min": 0, "max": 80, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "mobile_padding", "label": "Vertical padding", "min": 0, "max": 30, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "mobile_speed", "label": "Scrolling speed (pixels/second)", "min": 10, "max": 150, "step": 5, "default": 45 },
+    { "type": "header", "content": "Animation" },
+    {
+      "type": "select", "id": "direction", "label": "Scroll direction", "default": "left",
+      "options": [
+        { "value": "left", "label": "Right to left" },
+        { "value": "right", "label": "Left to right" }
+      ]
+    },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
+    { "type": "checkbox", "id": "show_pause_button", "label": "Show pause/play button", "default": false },
+    { "type": "text", "id": "accessibility_label", "label": "Accessibility label", "default": "Store announcements" }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "SHOP NOW" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement marquee",
+      "blocks": [
+        { "type": "message", "settings": { "text": "SHOP NOW" } },
+        { "type": "message", "settings": { "text": "SUBSCRIBE & SAVE 10%" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

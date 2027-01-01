@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "পজিশন · ফুল স্ক্রিন",
+    "spin": "360° · অ্যানিমেশন",
     "viewport_height": "ডেস্কটপের উচ্চতা · ফুল স্ক্রিন",
     "viewport_mobile": "মোবাইলের উচ্চতা · ফুল স্ক্রিন",
     "glow_size": "শ্যাডো · প্রস্থ",

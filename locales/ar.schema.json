@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "الموضع · ملء الشاشة",
+    "spin": "360° · تأثير حركي",
     "viewport_height": "ارتفاع سطح المكتب · ملء الشاشة",
     "viewport_mobile": "ارتفاع الهاتف المحمول · ملء الشاشة",
     "glow_size": "الظل · العرض",

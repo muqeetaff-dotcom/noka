@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Sijainti · Koko näyttö",
+    "spin": "360° · Animaatio",
     "viewport_height": "Tietokoneen näkymän korkeus · Koko näyttö",
     "viewport_mobile": "Mobiililaitteen näkymän korkeus · Koko näyttö",
     "glow_size": "Varjo · Leveys",

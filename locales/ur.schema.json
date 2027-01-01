@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "پوزیشن · فل سکرین",
+    "spin": "360° · اینیمیشن",
     "viewport_height": "ڈیسک ٹاپ کی اونچائی · فل سکرین",
     "viewport_mobile": "موبائل کی اونچائی · فل سکرین",
     "glow_size": "شیڈو · چوڑائی",

@@ -30,6 +30,9 @@
   assign prioritized_layer = false
   capture art
     for block in section.blocks
+      if block.settings.full_hero_position
+        continue
+      endif
       assign art_image = block.settings.image | default: block.settings.product.featured_image | default: block.settings.mobile_image
       if art_image != blank or request.design_mode
         if block.settings.desktop
@@ -68,6 +71,7 @@
     --tfh-mobile-padding-block: {{ cfg.mobile_padding_y }}px;
     --tfh-copy-column: {{ cfg.text_column }}fr;
     --tfh-art-column: {{ 100 | minus: cfg.text_column }}fr;
+    --tfh-art-share: {{ 100 | minus: cfg.text_column | divided_by: 100.0 }};
     --tfh-column-gap: {{ cfg.gap }}px;
     --tfh-copy-gap: {{ cfg.text_gap }}px;
     --tfh-art-height: {{ cfg.art_height }}px;
@@ -170,6 +174,13 @@
     </div>
   </div>
 
+  {% for block in section.blocks %}
+    {% if block.settings.full_hero_position %}
+      {% assign art_image = block.settings.image | default: block.settings.mobile_image %}
+      {% render 'floating-hero-image', block: block, image: art_image, content_width: cfg.content_width, text_column: cfg.text_column, speed: cfg.speed %}
+    {% endif %}
+  {% endfor %}
+
   {% if cfg.wave %}
     <svg class="tfh__wave" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M0 52C300 108 1000 -35 1440 60L1440 100H0Z" fill="currentColor"/>
@@ -197,6 +208,8 @@
 {% stylesheet %}
   .tfh {
     --tfh-header-offset: 0px;
+    --tfh-actual-padding: max(var(--tfh-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+    --tfh-actual-gap: max(var(--tfh-column-gap), clamp(16px, 3vw, 72px));
     position: relative;
     isolation: isolate;
     display: grid;
@@ -245,17 +258,17 @@
     display: grid;
     grid-template-columns: minmax(0, var(--tfh-copy-column)) minmax(0, var(--tfh-art-column));
     align-items: center;
-    gap: max(var(--tfh-column-gap), clamp(16px, 3vw, 72px));
+    gap: var(--tfh-actual-gap);
     inline-size: min(100%, var(--tfh-content-width));
     margin-inline: auto;
-    padding-inline: max(var(--tfh-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+    padding-inline: var(--tfh-actual-padding);
     padding-block: calc(var(--tfh-padding-block) + var(--tfh-header-offset))
       calc(var(--tfh-padding-block) + var(--tfh-curve-height));
   }
 
   .tfh__copy {
     position: relative;
-    z-index: 1;
+    z-index: 31;
     display: flex;
     flex-direction: column;
     align-items: var(--tfh-align);
@@ -430,6 +443,17 @@
     inline-size: var(--tfh-safe-width);
   }
 
+  .tfh__layer--full-hero {
+    /* Position against the hero while keeping the same width as in the artwork column. */
+    --tfh-sizing-width: calc(max(0px, min(100%, var(--tfh-content-width)) - 2 * var(--tfh-actual-padding) - var(--tfh-actual-gap)) * var(--tfh-art-share));
+    inline-size: calc(var(--tfh-sizing-width) * var(--tfh-layer-width-ratio));
+    pointer-events: none;
+  }
+
+  .tfh__layer--full-hero[data-editor-layer] {
+    pointer-events: auto;
+  }
+
   .tfh__picture,
   .tfh__image {
     display: block;
@@ -461,7 +485,7 @@
 
   .tfh__wave {
     position: absolute;
-    z-index: 2;
+    z-index: 32;
     inset-block-end: -1px;
     inset-inline: 0;
     inline-size: 100%;
@@ -472,7 +496,7 @@
 
   .tfh__pause {
     position: absolute;
-    z-index: 3;
+    z-index: 33;
     inset-inline-end: max(var(--padding-md), env(safe-area-inset-right));
     inset-block-end: calc(var(--tfh-curve-height) + var(--padding-sm));
     inline-size: 44px;
@@ -516,13 +540,14 @@
     .tfh {
       --tfh-curve-height: var(--tfh-curve-mobile);
       --tfh-align: var(--tfh-mobile-align);
+      --tfh-actual-padding: max(var(--tfh-mobile-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
       min-block-size: var(--tfh-min-mobile);
     }
 
     .tfh__inner {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--tfh-column-gap);
-      padding-inline: max(var(--tfh-mobile-padding-inline), env(safe-area-inset-left), env(safe-area-inset-right));
+      padding-inline: var(--tfh-actual-padding);
       padding-block: calc(var(--tfh-mobile-padding-block) + var(--tfh-header-offset))
         calc(var(--tfh-mobile-padding-block) + var(--tfh-curve-height));
     }
@@ -555,6 +580,11 @@
       --tfh-center-y: var(--tfh-layer-mobile-y);
       --tfh-image-width: var(--tfh-layer-mobile-width);
       --tfh-y-ratio: var(--tfh-layer-mobile-y-ratio);
+    }
+
+    .tfh__layer--full-hero {
+      --tfh-sizing-width: min(var(--tfh-art-mobile), max(0px, min(100%, var(--tfh-content-width)) - 2 * var(--tfh-actual-padding)));
+      inline-size: calc(var(--tfh-sizing-width) * var(--tfh-layer-mobile-width-ratio));
     }
 
     .tfh__layer--hide-mobile,
@@ -1233,6 +1263,18 @@
           "label": "t:settings.image"
         },
         {
+          "type": "checkbox",
+          "id": "full_hero_position",
+          "label": "t:floating_hero.full_hero_position",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "spin",
+          "label": "t:floating_hero.spin",
+          "default": false
+        },
+        {
           "type": "text",
           "id": "alt",
           "label": "Alternative text"
@@ -1604,6 +1646,18 @@
           "type": "image_picker",
           "id": "image",
           "label": "t:settings.image"
+        },
+        {
+          "type": "checkbox",
+          "id": "full_hero_position",
+          "label": "t:floating_hero.full_hero_position",
+          "default": false
+        },
+        {
+          "type": "checkbox",
+          "id": "spin",
+          "label": "t:floating_hero.spin",
+          "default": false
         },
         {
           "type": "range",

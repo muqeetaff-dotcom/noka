@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Konum · Tam ekran",
+    "spin": "360° · Animasyon",
     "viewport_height": "Masaüstü yüksekliği · Tam ekran",
     "viewport_mobile": "Mobil yüksekliği · Tam ekran",
     "glow_size": "Gölge · Genişlik",

@@ -3,6 +3,7 @@ import { Component } from '@theme/component';
 /**
  * @typedef {object} Refs
  * @property {HTMLElement[]} [floating] - Independently animated image wrappers.
+ * @property {HTMLElement[]} [spinning] - Images that rotate continuously.
  * @property {HTMLElement[]} [wordOptions] - Hidden sizing copies of the configured words.
  * @property {HTMLElement} [word] - Visible typewriter text.
  * @property {HTMLElement} [underline] - Underline animated with the typewriter.
@@ -78,6 +79,21 @@ class FloatingProductHero extends Component {
         });
         float.totalTime(Number(phase) % (seconds * 2));
         this.#animations.push(float);
+      }
+      for (const picture of this.refs.spinning ?? []) {
+        if (!picture.getClientRects().length) continue;
+        const duration = Number(picture.dataset.duration);
+        if (!duration) continue;
+
+        const spin = gsap.to(picture, {
+          rotation: '+=360',
+          duration,
+          repeat: -1,
+          ease: 'none',
+          paused: true,
+        });
+        spin.totalTime(Number(picture.dataset.phase) % duration);
+        this.#animations.push(spin);
       }
       this.#buildTypewriter(gsap);
     }, this);

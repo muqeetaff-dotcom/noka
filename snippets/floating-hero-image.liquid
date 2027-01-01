@@ -34,16 +34,19 @@
 
 {% if image != blank or request.design_mode %}
   <div
-    class="tfh__layer{% if block.type == 'product_image' %} tfh__layer--product{% endif %}{% unless layer.desktop %} tfh__layer--hide-desktop{% endunless %}{% unless layer.mobile %} tfh__layer--hide-mobile{% endunless %}"
+    class="tfh__layer{% if block.type == 'product_image' %} tfh__layer--product{% endif %}{% if layer.full_hero_position %} tfh__layer--full-hero{% endif %}{% unless layer.desktop %} tfh__layer--hide-desktop{% endunless %}{% unless layer.mobile %} tfh__layer--hide-mobile{% endunless %}"
+    {% if request.design_mode %}data-editor-layer{% endif %}
     style="
       --tfh-layer-x: {{ layer.x }}%;
       --tfh-layer-y: {{ layer.y }}%;
       --tfh-layer-y-ratio: {{ layer.y | divided_by: 100.0 }};
       --tfh-layer-width: {{ layer.width }}%;
+      --tfh-layer-width-ratio: {{ layer.width | divided_by: 100.0 }};
       --tfh-layer-mobile-x: {{ layer.mobile_x }}%;
       --tfh-layer-mobile-y: {{ layer.mobile_y }}%;
       --tfh-layer-mobile-y-ratio: {{ layer.mobile_y | divided_by: 100.0 }};
       --tfh-layer-mobile-width: {{ layer.mobile_width }}%;
+      --tfh-layer-mobile-width-ratio: {{ layer.mobile_width | divided_by: 100.0 }};
       --tfh-layer-rotation: {{ layer.rotation }}deg;
       --tfh-layer-order: {{ layer.layer }};
     "
@@ -62,7 +65,14 @@
       {% endif %}
     >
       {% if image != blank %}
-        <picture class="tfh__picture">
+        <picture
+          class="tfh__picture"
+          {% if layer.spin %}
+            ref="spinning[]"
+            data-duration="{{ interval }}"
+            data-phase="{{ layer.delay }}"
+          {% endif %}
+        >
           {% if mobile_image != blank and mobile_image != image %}
             <source
               media="(max-width: 749px)"

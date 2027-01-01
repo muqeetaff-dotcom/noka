@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Pozīcija · Pilnekrāns",
+    "spin": "360° · Animācija",
     "viewport_height": "Darbvirsmas augstums · Pilnekrāns",
     "viewport_mobile": "Mobilās ierīces augstums · Pilnekrāns",
     "glow_size": "Ēna · Platums",

@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "位置 · 全画面",
+    "spin": "360° · アニメーション",
     "viewport_height": "デスクトップでの高さ · 全画面",
     "viewport_mobile": "モバイルでの高さ · 全画面",
     "glow_size": "影 · 幅",

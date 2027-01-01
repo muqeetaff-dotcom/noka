@@ -1,0 +1,1603 @@
+{% comment %}
+  Fruit Product Slider — original, theme-independent Shopify OS 2.0 section.
+  Use transparent product/fruit PNG or WebP images for the best animation.
+{% endcomment %}
+{% assign section_key = 'FruitSlider-' | append: section.id %}
+
+{% style %}
+  #shopify-section-{{ section.id }} {
+    position: relative;
+    z-index: {{ section.settings.z_index }};
+  }
+
+  #{{ section_key }} {
+    --fps-bg: {{ section.settings.background }};
+    --fps-text: {{ section.settings.text_color }};
+    --fps-accent: {{ section.settings.accent }};
+    --fps-btn-bg: {{ section.settings.button_background }};
+    --fps-btn-text: {{ section.settings.button_text_color }};
+    --fps-radius: {{ section.settings.card_radius }}px;
+    --fps-cols: {{ section.settings.desktop_columns }};
+    --fps-gap: {{ section.settings.desktop_gap }}px;
+    --fps-side: {{ section.settings.desktop_side_padding }}px;
+    --fps-card-height: {{ section.settings.desktop_card_height }}px;
+    --fps-card-padding: {{ section.settings.card_padding }}px;
+    --fps-product-size: {{ section.settings.product_image_size }}%;
+    --fps-title-size: {{ section.settings.heading_size }}px;
+    --fps-card-title: {{ section.settings.card_title_size }}px;
+    --fps-curve: {% if section.settings.enable_curve %}{{ section.settings.curve_height }}px{% else %}0px{% endif %};
+    --fps-overlap: {% if section.settings.enable_curve %}{{ section.settings.overlap }}px{% else %}0px{% endif %};
+    --fps-top: {{ section.settings.padding_top }}px;
+    --fps-bottom: {{ section.settings.padding_bottom }}px;
+    --fps-time: {{ section.settings.hover_duration }}s;
+    display: block;
+    position: relative;
+    margin-top: calc(-1 * var(--fps-overlap));
+    isolation: isolate;
+    color: var(--fps-text);
+    width: 100%;
+  }
+
+  #{{ section_key }} *, #{{ section_key }} *::before, #{{ section_key }} *::after { box-sizing: border-box; }
+  #{{ section_key }} .fps__curve {
+    height: var(--fps-curve);
+    background: var(--fps-bg);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    pointer-events: none;
+  }
+  #{{ section_key }} .fps__body {
+    position: relative;
+    background: var(--fps-bg);
+    padding: var(--fps-top) 0 var(--fps-bottom);
+    margin-top: -1px;
+  }
+  #{{ section_key }} .fps__inner {
+    width: 100%;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding-inline: var(--fps-side);
+    min-width: 0;
+  }
+  #{{ section_key }} .fps__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: {{ section.settings.heading_spacing }}px;
+    {% if section.settings.heading_alignment == 'center' %}
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+    {% endif %}
+  }
+  #{{ section_key }} .fps__eyebrow {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--fps-accent);
+  }
+  #{{ section_key }} .fps__heading {
+    color: inherit;
+    font-family: inherit;
+    font-size: var(--fps-title-size);
+    font-weight: {{ section.settings.heading_weight }};
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    margin: 0;
+  }
+  #{{ section_key }} .fps__description {
+    font-size: {{ section.settings.description_size }}px;
+    line-height: 1.5;
+    max-width: 62ch;
+    margin-top: 10px;
+  }
+  #{{ section_key }} .fps__description p { margin: 0; }
+  #{{ section_key }} .fps__header-link {
+    color: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 3px;
+  }
+  #{{ section_key }} .fps__slider { position: relative; min-width: 0; }
+  #{{ section_key }} .fps__track {
+    --fps-card-width: calc((100% - (var(--fps-cols) - 1) * var(--fps-gap)) / var(--fps-cols));
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--fps-card-width);
+    gap: var(--fps-gap);
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-block: 2px 4px;
+  }
+  #{{ section_key }} .fps__track::-webkit-scrollbar { display: none; }
+  #{{ section_key }} .fps__card {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    container-type: inline-size;
+    height: var(--fps-card-height);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--card-bg);
+    color: var(--card-text);
+    border-radius: var(--fps-radius);
+    scroll-snap-align: start;
+    padding: var(--fps-card-padding);
+  }
+  #{{ section_key }} .fps__card-head {
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+    min-height: 0;
+    text-align: {{ section.settings.card_alignment }};
+    padding-block-start: clamp(8px, 2.4cqi, 22px);
+  }
+  #{{ section_key }} .fps__rating {
+    font-size: 13px;
+    line-height: 1.1;
+    letter-spacing: 2px;
+    margin: 0 0 5px;
+  }
+  #{{ section_key }} .fps__title {
+    color: inherit;
+    font-family: var(--font-heading--family);
+    font-size: var(--fps-card-title);
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    line-height: 1.13;
+    margin: 0;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #{{ section_key }} .fps__title a { color: inherit; text-decoration: none; }
+  #{{ section_key }} .fps__subtitle {
+    font-size: {{ section.settings.card_subtitle_size }}px;
+    line-height: 1.2;
+    font-weight: 600;
+    margin: 4px 0 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  #{{ section_key }} .fps__stage {
+    --fps-stage-product-ratio: 0.92;
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-block: clamp(12px, 6cqi, 28px) clamp(10px, 4cqi, 24px);
+    margin-inline: calc(-1 * var(--fps-card-padding));
+  }
+  #{{ section_key }} .fps__product-link {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+  }
+  #{{ section_key }} .fps__product-image, #{{ section_key }} .fps__placeholder {
+    display: block;
+    width: calc(var(--fps-product-size) * var(--fps-stage-product-ratio));
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    transform-origin: center center;
+    transition: transform var(--fps-time) cubic-bezier(.22,.8,.3,1);
+  }
+  #{{ section_key }} .fps__fruit {
+    position: absolute;
+    left: var(--fruit-x);
+    top: var(--fruit-y);
+    width: var(--fruit-size);
+    height: auto;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    /* The offset uses the artwork stage dimensions, so every layer starts behind the product center. */
+    --fruit-spread: 0;
+    transform:
+      translate(-50%, -50%)
+      translate(calc(var(--fruit-origin-x) * (1 - var(--fruit-spread))), calc(var(--fruit-origin-y) * (1 - var(--fruit-spread))))
+      scale(calc(0.55 + 0.45 * var(--fruit-spread)))
+      rotate(calc(var(--fruit-rotation) * var(--fruit-spread)));
+    transition: transform var(--fps-time) cubic-bezier(.22,.8,.3,1), opacity calc(var(--fps-time) * .65) ease;
+  }
+  #{{ section_key }} .fps__fruit img { display: block; width: 100%; height: auto; object-fit: contain; }
+  #{{ section_key }} .fps__card:not(.fps--gsap):is(:hover, :focus-within) .fps__fruit--front {
+    z-index: 3;
+    transition: transform var(--fps-time) cubic-bezier(.22,.8,.3,1), opacity calc(var(--fps-time) * .65) ease, z-index 0s var(--fps-time);
+  }
+  #{{ section_key }} .fps__actions {
+    position: relative;
+    z-index: 4;
+    flex: 0 0 auto;
+    display: grid;
+    gap: 7px;
+    transform: translateY(10px);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform var(--fps-time) cubic-bezier(.22,.8,.3,1), opacity .22s ease;
+  }
+  #{{ section_key }} .fps__card:hover .fps__actions,
+  #{{ section_key }} .fps__card:focus-within .fps__actions,
+  #{{ section_key }}[data-always-actions="true"] .fps__actions {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  #{{ section_key }} .fps__form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: clamp(6px, 2.2cqi, 12px);
+  }
+  #{{ section_key }} .fps__variant {
+    min-width: 0;
+    flex: 1 1 70px;
+    max-width: 100%;
+    padding: 10px 30px 10px clamp(10px, 4cqi, 18px);
+    min-height: 44px;
+    font: inherit;
+    font-size: clamp(12px, 4.4cqi, {{ section.settings.button_font_size }}px);
+    font-weight: 600;
+    color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    border-radius: {{ section.settings.button_radius }}px;
+    background-color: transparent;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+      linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: right 17px center, right 12px center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  #{{ section_key }} .fps__variant option { color: #242424; background: #fff; }
+  #{{ section_key }} .fps__add {
+    min-width: 0;
+    flex: 2 1 125px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.32em;
+    border: 0;
+    border-radius: {{ section.settings.button_radius }}px;
+    padding: 10px 12px;
+    min-height: clamp(44px, 13cqi, 58px);
+    background: var(--fps-btn-bg);
+    color: var(--fps-btn-text);
+    font: inherit;
+    font-size: clamp(12px, 4.4cqi, {{ section.settings.button_font_size }}px);
+    font-weight: 650;
+    line-height: 1.15;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  #{{ section_key }} .fps__add:disabled { cursor: not-allowed; opacity: .65; }
+  #{{ section_key }} .fps__add-price { white-space: nowrap; }
+  #{{ section_key }} .fps__add-price:not([hidden])::before { content: "\2014" / ""; margin-inline-end: 0.32em; }
+  #{{ section_key }} .fps__card-note {
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.3;
+    color: inherit;
+    margin: 0;
+  }
+  #{{ section_key }} .fps__controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 16px 0 0;
+  }
+  #{{ section_key }} .fps__arrow {
+    width: {{ section.settings.arrow_size }}px;
+    height: {{ section.settings.arrow_size }}px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 50%;
+    background: {{ section.settings.arrow_background }};
+    color: {{ section.settings.arrow_color }};
+    border: 1px solid currentColor;
+    cursor: pointer;
+    font: inherit;
+    font-size: 22px;
+    line-height: 1;
+    transition: opacity .2s;
+  }
+  #{{ section_key }} .fps__arrow[hidden] { display: none; }
+  #{{ section_key }} .fps__progress {
+    flex: 1;
+    height: 3px;
+    max-width: 180px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--fps-text) 15%, transparent);
+    margin-inline-end: auto;
+  }
+  #{{ section_key }} .fps__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--fps-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  #{{ section_key }} :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  #{{ section_key }} .fps__card :focus-visible { outline-offset: -3px; }
+  #{{ section_key }} .fps__card:not(.fps--gsap):hover .fps__product-image,
+  #{{ section_key }} .fps__card:not(.fps--gsap):focus-within .fps__product-image {
+    transform: translateY(-{{ section.settings.product_lift }}px) scale({{ section.settings.product_hover_scale | divided_by: 100.0 }}) rotate({{ section.settings.product_rotation }}deg);
+  }
+  #{{ section_key }} .fps__card:not(.fps--gsap):hover .fps__fruit,
+  #{{ section_key }} .fps__card:not(.fps--gsap):focus-within .fps__fruit {
+    --fruit-spread: 1;
+    opacity: 1;
+  }
+  #{{ section_key }} .fps__card.fps--gsap .fps__fruit,
+  #{{ section_key }} .fps__card.fps--gsap .fps__product-image { transition: none; }
+
+  @media (max-width: 989px) {
+    #{{ section_key }} {
+      --fps-cols: {{ section.settings.tablet_columns }};
+      --fps-card-height: {{ section.settings.tablet_card_height }}px;
+    }
+  }
+  @media (max-width: 749px) {
+    #{{ section_key }} {
+      --fps-cols: {{ section.settings.mobile_columns }};
+      --fps-gap: {{ section.settings.mobile_gap }}px;
+      --fps-side: {{ section.settings.mobile_side_padding }}px;
+      --fps-card-height: {{ section.settings.mobile_card_height }}px;
+      --fps-title-size: {{ section.settings.mobile_heading_size }}px;
+      --fps-card-title: {{ section.settings.mobile_card_title_size }}px;
+      --fps-product-size: {{ section.settings.mobile_product_size }}%;
+      --fps-curve: {% if section.settings.enable_curve %}{{ section.settings.mobile_curve_height }}px{% else %}0px{% endif %};
+      --fps-overlap: {% if section.settings.enable_curve %}{{ section.settings.mobile_overlap }}px{% else %}0px{% endif %};
+      --fps-top: {{ section.settings.mobile_padding_top }}px;
+      --fps-bottom: {{ section.settings.mobile_padding_bottom }}px;
+    }
+    #{{ section_key }} .fps__header { margin-bottom: {{ section.settings.mobile_heading_spacing }}px; }
+    #{{ section_key }} .fps__card { --fps-card-padding: {{ section.settings.mobile_card_padding }}px; }
+    #{{ section_key }} .fps__actions { opacity: 1; transform: none; pointer-events: auto; }
+  }
+  @media (hover: none), (pointer: coarse) {
+    #{{ section_key }} .fps__actions { opacity: 1; transform: none; pointer-events: auto; }
+    #{{ section_key }} .fps__card .fps__product-image { transform: none !important; }
+    #{{ section_key }} .fps__card .fps__fruit {
+      {% if section.settings.mobile_show_fruit %}
+        opacity: 1 !important;
+        --fruit-spread: 1 !important;
+      {% else %}
+        opacity: 0 !important;
+      {% endif %}
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #{{ section_key }} .fps__card .fps__product-image,
+    #{{ section_key }} .fps__card .fps__fruit,
+    #{{ section_key }} .fps__actions { transition: none !important; }
+    #{{ section_key }} .fps__card .fps__product-image { transform: none !important; }
+    #{{ section_key }} .fps__card .fps__fruit { opacity: 0 !important; }
+    #{{ section_key }} .fps__actions { opacity: 1; transform: none; pointer-events: auto; }
+  }
+{% endstyle %}
+
+<fruit-product-slider
+  id="{{ section_key }}"
+  data-gsap="{{ section.settings.use_gsap }}"
+  data-load-gsap="{{ section.settings.load_gsap }}"
+  data-always-actions="{{ section.settings.always_show_actions }}"
+  data-duration="{{ section.settings.hover_duration }}"
+  data-lift="{{ section.settings.product_lift }}"
+  data-scale="{{ section.settings.product_hover_scale | divided_by: 100.0 }}"
+  data-rotation="{{ section.settings.product_rotation }}"
+  data-stagger="{{ section.settings.fruit_stagger }}"
+  data-slide-by="{{ section.settings.slide_by }}"
+  data-cart-label="{{ section.settings.add_to_cart_label | escape }}"
+  data-sold-label="{{ section.settings.sold_out_label | escape }}"
+  dir="ltr"
+>
+  <div class="fps__curve" aria-hidden="true"></div>
+  <div class="fps__body">
+    <div class="fps__inner">
+      {% if section.settings.heading != blank or section.settings.eyebrow != blank or section.settings.description != blank or section.settings.header_link != blank %}
+        <div class="fps__header">
+          <div>
+            {% if section.settings.eyebrow != blank %}<p class="fps__eyebrow">{{ section.settings.eyebrow | escape }}</p>{% endif %}
+            {% if section.settings.heading != blank %}<h2 class="fps__heading">{{ section.settings.heading | escape }}</h2>{% endif %}
+            {% if section.settings.description != blank %}<div class="fps__description">{{ section.settings.description }}</div>{% endif %}
+          </div>
+          {% if section.settings.header_link != blank and section.settings.header_link_label != blank %}
+            <a class="fps__header-link" href="{{ section.settings.header_link }}">{{ section.settings.header_link_label | escape }} ↗</a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="fps__slider" role="region" aria-label="{{ section.settings.slider_label | escape }}">
+        <div class="fps__track" id="{{ section_key }}-track" tabindex="0">
+          {% for block in section.blocks %}
+            {% liquid
+              assign product = block.settings.product
+              assign selected_variant = product.selected_or_first_available_variant
+              assign card_title = block.settings.title | default: product.title | default: 'Select a product'
+              assign image = block.settings.product_image | default: product.featured_image
+              assign form_id = 'FruitForm-' | append: section.id | append: '-' | append: block.id
+            %}
+            <article class="fps__card" style="--card-bg: {{ block.settings.card_background }}; --card-text: {{ block.settings.card_text }};" {{ block.shopify_attributes }}>
+              <div class="fps__card-head">
+                {% if block.settings.show_rating and block.settings.rating_text != blank %}<p class="fps__rating">{{ block.settings.rating_text | escape }}</p>{% endif %}
+                <h3 class="fps__title">
+                  {% if product != blank %}<a href="{{ product.url }}">{{ card_title | escape }}</a>{% else %}{{ card_title | escape }}{% endif %}
+                </h3>
+                {% if block.settings.subtitle != blank %}<p class="fps__subtitle">{{ block.settings.subtitle | escape }}</p>{% endif %}
+              </div>
+
+              <div class="fps__stage">
+                {% if product != blank %}<a class="fps__product-link" href="{{ product.url }}" aria-label="{{ card_title | escape }}">{% else %}<div class="fps__product-link">{% endif %}
+                  {% if image != blank %}
+                    {{ image | image_url: width: 1000 | image_tag: class: 'fps__product-image', loading: 'lazy', widths: '200, 350, 500, 700, 1000', sizes: '(max-width: 749px) 85vw, (max-width: 989px) 45vw, 25vw', alt: card_title }}
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'fps__product-image fps__placeholder' }}
+                  {% endif %}
+                {% if product != blank %}</a>{% else %}</div>{% endif %}
+
+                {% for i in (1..3) %}
+                  {% liquid
+                    assign fruit_key = 'fruit_' | append: i
+                    assign x_key = fruit_key | append: '_x'
+                    assign y_key = fruit_key | append: '_y'
+                    assign size_key = fruit_key | append: '_size'
+                    assign angle_key = fruit_key | append: '_rotation'
+                    assign image = block.settings[fruit_key]
+                    assign fruit_origin_x = 50 | minus: block.settings[x_key]
+                    assign fruit_origin_y = 50 | minus: block.settings[y_key]
+                  %}
+                  {% if image != blank %}
+                    <div class="fps__fruit fps__fruit--{{ i }}{% if block.settings.fruit_in_front %} fps__fruit--front{% endif %}" style="--fruit-x:{{ block.settings[x_key] }}%;--fruit-y:{{ block.settings[y_key] }}%;--fruit-size:{{ block.settings[size_key] }}%;--fruit-rotation:{{ block.settings[angle_key] }}deg;--fruit-origin-x:{{ fruit_origin_x }}cqw;--fruit-origin-y:{{ fruit_origin_y }}cqh;" aria-hidden="true">
+                      {{ image | image_url: width: 360 | image_tag: loading: 'lazy', widths: '100, 180, 260, 360', alt: '' }}
+                    </div>
+                  {% endif %}
+                {% endfor %}
+              </div>
+
+              <div class="fps__actions">
+                {% if product != blank and product.requires_selling_plan %}
+                  <a class="fps__add" href="{{ product.url }}">{{ section.settings.choose_options_label | escape }}</a>
+                {% elsif product != blank %}
+                  {% form 'product', product, id: form_id, class: 'fps__form' %}
+                    <div class="fps__form-row">
+                      {% if product.has_only_default_variant %}
+                        <input type="hidden" name="id" value="{{ selected_variant.id }}">
+                      {% else %}
+                        <select class="fps__variant" name="id" aria-label="{{ section.settings.variant_label | escape }}">
+                          {% for variant in product.variants %}
+                            <option value="{{ variant.id }}" data-price="{{ variant.price | money | escape }}" data-available="{{ variant.available }}"{% if variant.id == selected_variant.id %} selected{% endif %}>{{ variant.title | escape }}{% unless variant.available %} — {{ section.settings.sold_out_label | escape }}{% endunless %}</option>
+                          {% endfor %}
+                        </select>
+                      {% endif %}
+                      <input type="hidden" name="quantity" value="1">
+                      <button class="fps__add" type="submit" name="add"{% unless selected_variant.available %} disabled{% endunless %}>
+                        <span data-cart-label>{% if selected_variant.available %}{{ section.settings.add_to_cart_label | escape }}{% else %}{{ section.settings.sold_out_label | escape }}{% endif %}</span>
+                        <span class="fps__add-price" data-variant-price{% unless section.settings.show_price %} hidden{% endunless %}>{{ selected_variant.price | money }}</span>
+                      </button>
+                    </div>
+                  {% endform %}
+                {% else %}
+                  <button class="fps__add" type="button" disabled>{{ section.settings.add_to_cart_label | escape }}</button>
+                {% endif %}
+                {% if block.settings.note != blank %}<p class="fps__card-note">{{ block.settings.note | escape }}</p>{% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if section.settings.show_arrows or section.settings.show_progress %}
+          <div class="fps__controls">
+            {% if section.settings.show_progress %}<div class="fps__progress" aria-hidden="true"><span class="fps__progress-fill"></span></div>{% endif %}
+            {% if section.settings.show_arrows %}
+              <button type="button" class="fps__arrow" data-prev hidden aria-label="{{ 'accessibility.slideshow_previous' | t | escape }}" aria-controls="{{ section_key }}-track">‹</button>
+              <button type="button" class="fps__arrow" data-next aria-label="{{ 'accessibility.slideshow_next' | t | escape }}" aria-controls="{{ section_key }}-track">›</button>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</fruit-product-slider>
+
+<script>
+(() => {
+  if (customElements.get('fruit-product-slider')) return;
+  const gsapUrl = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
+
+  function getGsap(allowLoad) {
+    if (window.gsap) return Promise.resolve(window.gsap);
+    if (!allowLoad) return Promise.resolve(null);
+    if (!window.__fruitSliderGsapPromise) {
+      window.__fruitSliderGsapPromise = new Promise((resolve) => {
+        const script = document.createElement('script');
+        script.src = gsapUrl;
+        script.async = true;
+        script.onload = () => resolve(window.gsap || null);
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+      });
+    }
+    return window.__fruitSliderGsapPromise;
+  }
+
+  class FruitProductSlider extends HTMLElement {
+    connectedCallback() {
+      this.onReady = () => { if (this.isConnected) this.initialize(); };
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', this.onReady, { once: true });
+      } else {
+        this.onReady();
+      }
+    }
+
+    initialize() {
+      this.destroy();
+      this.controller = new AbortController();
+      const signal = this.controller.signal;
+      this.track = this.querySelector('.fps__track');
+      if (!this.track) return;
+      this.cards = [...this.querySelectorAll('.fps__card')];
+      this.prev = this.querySelector('[data-prev]');
+      this.next = this.querySelector('[data-next]');
+      this.progress = this.querySelector('.fps__progress-fill');
+      this.motion = matchMedia('(prefers-reduced-motion: reduce)');
+      this.hover = matchMedia('(hover: hover) and (pointer: fine)');
+      this.gsapContexts = [];
+
+      this.update = () => {
+        const max = Math.max(0, this.track.scrollWidth - this.track.clientWidth);
+        const scroll = Math.max(0, Math.min(max, this.track.scrollLeft));
+        const hidePrevious = scroll < 2;
+        const hideNext = max - scroll < 2;
+        const focused = document.activeElement;
+        if (this.prev) this.prev.hidden = hidePrevious;
+        if (this.next) this.next.hidden = hideNext;
+        if (this.prev && this.prev === focused && hidePrevious) (hideNext ? this.track : this.next || this.track).focus({ preventScroll: true });
+        if (this.next && this.next === focused && hideNext) (hidePrevious ? this.track : this.prev || this.track).focus({ preventScroll: true });
+        if (this.progress) this.progress.style.transform = 'scaleX(' + (max ? scroll / max : 1) + ')';
+      };
+      const move = (direction) => {
+        const first = this.cards[0];
+        if (!first) return;
+        const gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+        const width = first.getBoundingClientRect().width + gap;
+        const count = this.dataset.slideBy === 'page' ? Math.max(1, Math.floor(this.track.clientWidth / width)) : 1;
+        this.track.scrollBy({ left: direction * width * count, behavior: this.motion.matches ? 'instant' : 'smooth' });
+      };
+      this.prev?.addEventListener('click', () => move(-1), { signal });
+      this.next?.addEventListener('click', () => move(1), { signal });
+      this.track.addEventListener('scroll', this.update, { passive: true, signal });
+      this.track.addEventListener('keydown', (e) => {
+        if (e.target !== this.track) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }, { signal });
+      if (typeof ResizeObserver !== 'undefined') {
+        this.observer = new ResizeObserver(this.update);
+        this.observer.observe(this.track);
+      }
+      window.addEventListener('resize', this.update, { signal });
+
+      this.addEventListener('change', (event) => {
+        if (!event.target.matches('.fps__variant')) return;
+        const selected = event.target.selectedOptions[0];
+        if (!selected) return;
+        const form = event.target.closest('form');
+        const available = selected.dataset.available === 'true';
+        const button = form.querySelector('.fps__add');
+        button.disabled = !available;
+        button.querySelector('[data-cart-label]').textContent = available ? this.dataset.cartLabel : this.dataset.soldLabel;
+        button.querySelector('[data-variant-price]').textContent = selected.dataset.price;
+      }, { signal });
+
+      this.addEventListener('shopify:block:select', (event) => {
+        const card = event.target.closest('.fps__card');
+        if (!card) return;
+        this.track.scrollTo({ left: this.track.scrollLeft + card.getBoundingClientRect().left - this.track.getBoundingClientRect().left, behavior: 'instant' });
+      }, { signal });
+
+      this.update();
+      if (this.dataset.gsap === 'true') {
+        getGsap(this.dataset.loadGsap === 'true').then((gsap) => {
+          if (signal.aborted || !gsap) return;
+          // Rebuild GSAP only when the media preference changes, not on every resize.
+          const setup = () => this.setupAnimation(gsap);
+          this.motion.addEventListener('change', setup, { signal });
+          this.hover.addEventListener('change', setup, { signal });
+          setup();
+        });
+      }
+    }
+
+    setupAnimation(gsap) {
+      this.animationController?.abort();
+      this.animationController = new AbortController();
+      const signal = this.animationController.signal;
+      this.gsapContexts?.forEach(context => context.revert());
+      this.gsapContexts = [];
+      this.cards.forEach(card => card.classList.remove('fps--gsap'));
+      if (this.motion.matches || !this.hover.matches) return;
+
+      const duration = Number(this.dataset.duration) || .55;
+      const stagger = Number(this.dataset.stagger) || 0;
+      this.cards.forEach((card) => {
+        const product = card.querySelector('.fps__product-image');
+        const fruits = [...card.querySelectorAll('.fps__fruit')];
+        let timeline;
+        const context = gsap.context(() => {
+          card.classList.add('fps--gsap');
+          timeline = gsap.timeline({ paused: true, defaults: { duration, ease: 'power3.out' } });
+          if (product) {
+            gsap.set(product, { y: 0, scale: 1, rotation: 0 });
+            timeline.to(product, {
+              y: -Number(this.dataset.lift),
+              scale: Number(this.dataset.scale),
+              rotation: Number(this.dataset.rotation)
+            }, 0);
+          }
+          fruits.forEach((fruit, index) => {
+            const start = index * stagger;
+            gsap.set(fruit, { '--fruit-spread': 0, opacity: 0, zIndex: 1 });
+            timeline.to(fruit, { '--fruit-spread': 1, opacity: 1 }, start);
+            if (fruit.classList.contains('fps__fruit--front')) timeline.set(fruit, { zIndex: 3 }, start + duration);
+          });
+        }, card);
+        this.gsapContexts.push(context);
+
+        let pointerInside = card.matches(':hover');
+        const sync = () => {
+          if (pointerInside || card.matches(':focus-within')) timeline.play();
+          else timeline.reverse();
+        };
+        card.addEventListener('pointerenter', () => {
+          pointerInside = true;
+          sync();
+        }, { signal });
+        card.addEventListener('pointerleave', () => {
+          pointerInside = false;
+          sync();
+        }, { signal });
+        card.addEventListener('focusin', sync, { signal });
+        card.addEventListener('focusout', () => queueMicrotask(() => { if (!signal.aborted) sync(); }), { signal });
+        sync();
+      });
+    }
+
+    destroy() {
+      this.controller?.abort();
+      this.animationController?.abort();
+      this.observer?.disconnect();
+      this.gsapContexts?.forEach(context => context.revert());
+      this.cards?.forEach(card => card.classList.remove('fps--gsap'));
+    }
+    disconnectedCallback() {
+      if (this.onReady) document.removeEventListener('DOMContentLoaded', this.onReady);
+      this.destroy();
+    }
+  }
+  customElements.define('fruit-product-slider', FruitProductSlider);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Fruit product slider",
+  "tag": "section",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Small heading",
+      "default": "Find your favorite"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "A little more fruit in your day"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop heading size",
+      "min": 20,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 54
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading size",
+      "min": 18,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Heading weight",
+      "min": 400,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "label": "Desktop space below heading",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_spacing",
+      "label": "Mobile space below heading",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "text",
+      "id": "header_link_label",
+      "label": "Heading link label",
+      "default": "Explore all"
+    },
+    {
+      "type": "url",
+      "id": "header_link",
+      "label": "Heading link"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section background",
+      "default": "#FFFDF8"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading color",
+      "default": "#242B25"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Accent color",
+      "default": "#397A59"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Add to cart background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Add to cart text",
+      "default": "#222222"
+    },
+    {
+      "type": "header",
+      "content": "Top curve and overlay"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_curve",
+      "label": "Enable rounded top curve",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "curve_height",
+      "label": "Desktop curve height",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "overlap",
+      "label": "Desktop overlap on previous section",
+      "min": 0,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_curve_height",
+      "label": "Mobile curve height",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlap",
+      "label": "Mobile overlap on previous section",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "label": "Section z-index",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum content width",
+      "min": 800,
+      "max": 2400,
+      "step": 20,
+      "unit": "px",
+      "default": 1800
+    },
+    {
+      "type": "range",
+      "id": "desktop_side_padding",
+      "label": "Desktop side padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "mobile_side_padding",
+      "label": "Mobile side padding",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop top padding",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile top padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile bottom padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Slider layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Visible desktop cards",
+      "min": 2,
+      "max": 6,
+      "step": 0.1,
+      "default": 4.4
+    },
+    {
+      "type": "range",
+      "id": "tablet_columns",
+      "label": "Visible tablet cards",
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "default": 2.6
+    },
+    {
+      "type": "range",
+      "id": "mobile_columns",
+      "label": "Visible mobile cards",
+      "min": 1,
+      "max": 2.5,
+      "step": 0.1,
+      "default": 1.2
+    },
+    {
+      "type": "range",
+      "id": "desktop_gap",
+      "label": "Desktop card gap",
+      "min": 4,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "label": "Mobile card gap",
+      "min": 4,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "slide_by",
+      "label": "Arrow scroll amount",
+      "options": [
+        {
+          "value": "card",
+          "label": "One card"
+        },
+        {
+          "value": "page",
+          "label": "Visible page"
+        }
+      ],
+      "default": "page"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress",
+      "label": "Show slider progress",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "arrow_background",
+      "label": "Arrow background",
+      "default": "#FFFDF8"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow color",
+      "default": "#242B25"
+    },
+    {
+      "type": "range",
+      "id": "arrow_size",
+      "label": "Arrow size",
+      "min": 30,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "text",
+      "id": "slider_label",
+      "label": "Slider accessibility label",
+      "default": "Featured products"
+    },
+    {
+      "type": "header",
+      "content": "Product cards"
+    },
+    {
+      "type": "range",
+      "id": "desktop_card_height",
+      "label": "Desktop card height",
+      "min": 280,
+      "max": 780,
+      "step": 10,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "range",
+      "id": "tablet_card_height",
+      "label": "Tablet card height",
+      "min": 260,
+      "max": 650,
+      "step": 10,
+      "unit": "px",
+      "default": 440
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_height",
+      "label": "Mobile card height",
+      "min": 260,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 440
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "label": "Desktop card padding",
+      "min": 8,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_padding",
+      "label": "Mobile card padding",
+      "min": 8,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "card_alignment",
+      "label": "Card text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Desktop card title size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_card_title_size",
+      "label": "Mobile card title size",
+      "min": 12,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_subtitle_size",
+      "label": "Card subtitle size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "product_image_size",
+      "label": "Desktop product image width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 82
+    },
+    {
+      "type": "range",
+      "id": "mobile_product_size",
+      "label": "Mobile product image width",
+      "min": 30,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 82
+    },
+    {
+      "type": "header",
+      "content": "Quick add"
+    },
+    {
+      "type": "checkbox",
+      "id": "always_show_actions",
+      "label": "Always show cart controls",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show selected variant price",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "variant_label",
+      "label": "Variant selector label",
+      "default": "Choose a variant"
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_label",
+      "label": "Add to cart label",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out label",
+      "default": "Sold out"
+    },
+    {
+      "type": "text",
+      "id": "choose_options_label",
+      "label": "Choose options label (subscription products)",
+      "default": "Choose options"
+    },
+    {
+      "type": "range",
+      "id": "button_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "label": "Button text size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "GSAP hover animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_gsap",
+      "label": "Use GSAP animation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "load_gsap",
+      "label": "Load GSAP CDN if not already present",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hover_duration",
+      "label": "Animation duration",
+      "min": 0.2,
+      "max": 1.5,
+      "step": 0.1,
+      "unit": "s",
+      "default": 0.6
+    },
+    {
+      "type": "range",
+      "id": "fruit_stagger",
+      "label": "Fruit delay between images",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.1,
+      "unit": "s",
+      "default": 0.1
+    },
+    {
+      "type": "range",
+      "id": "product_lift",
+      "label": "Product lift distance",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "product_hover_scale",
+      "label": "Product hover scale",
+      "min": 80,
+      "max": 120,
+      "step": 1,
+      "unit": "%",
+      "default": 104
+    },
+    {
+      "type": "range",
+      "id": "product_rotation",
+      "label": "Product hover rotation",
+      "min": -15,
+      "max": 15,
+      "step": 1,
+      "default": -3
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_fruit",
+      "label": "Show fruit decorations on touch screens",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "product_card",
+      "name": "Product card",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Custom product title"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Product subtitle"
+        },
+        {
+          "type": "image_picker",
+          "id": "product_image",
+          "label": "Custom product image (transparent)"
+        },
+        {
+          "type": "color",
+          "id": "card_background",
+          "label": "Card background",
+          "default": "#D76D63"
+        },
+        {
+          "type": "color",
+          "id": "card_text",
+          "label": "Card text",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_rating",
+          "label": "Show custom rating text",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "rating_text",
+          "label": "Rating text (verified reviews only)"
+        },
+        {
+          "type": "text",
+          "id": "note",
+          "label": "Optional note below cart controls"
+        },
+        {
+          "type": "checkbox",
+          "id": "fruit_in_front",
+          "label": "Show fruit in front of product",
+          "default": false
+        },
+        {
+          "type": "header",
+          "content": "Fruit image 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "fruit_1",
+          "label": "Fruit image 1 (transparent)"
+        },
+        {
+          "type": "range",
+          "id": "fruit_1_x",
+          "label": "Horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 6
+        },
+        {
+          "type": "range",
+          "id": "fruit_1_y",
+          "label": "Vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 55
+        },
+        {
+          "type": "range",
+          "id": "fruit_1_size",
+          "label": "Image width",
+          "min": 10,
+          "max": 65,
+          "step": 1,
+          "unit": "%",
+          "default": 33
+        },
+        {
+          "type": "range",
+          "id": "fruit_1_rotation",
+          "label": "Final rotation",
+          "min": -60,
+          "max": 60,
+          "step": 2,
+          "default": -14
+        },
+        {
+          "type": "header",
+          "content": "Fruit image 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "fruit_2",
+          "label": "Fruit image 2 (transparent)"
+        },
+        {
+          "type": "range",
+          "id": "fruit_2_x",
+          "label": "Horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 87
+        },
+        {
+          "type": "range",
+          "id": "fruit_2_y",
+          "label": "Vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 16
+        },
+        {
+          "type": "range",
+          "id": "fruit_2_size",
+          "label": "Image width",
+          "min": 10,
+          "max": 65,
+          "step": 1,
+          "unit": "%",
+          "default": 27
+        },
+        {
+          "type": "range",
+          "id": "fruit_2_rotation",
+          "label": "Final rotation",
+          "min": -60,
+          "max": 60,
+          "step": 2,
+          "default": 16
+        },
+        {
+          "type": "header",
+          "content": "Fruit image 3"
+        },
+        {
+          "type": "image_picker",
+          "id": "fruit_3",
+          "label": "Fruit image 3 (transparent)"
+        },
+        {
+          "type": "range",
+          "id": "fruit_3_x",
+          "label": "Horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 86
+        },
+        {
+          "type": "range",
+          "id": "fruit_3_y",
+          "label": "Vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 80
+        },
+        {
+          "type": "range",
+          "id": "fruit_3_size",
+          "label": "Image width",
+          "min": 10,
+          "max": 65,
+          "step": 1,
+          "unit": "%",
+          "default": 31
+        },
+        {
+          "type": "range",
+          "id": "fruit_3_rotation",
+          "label": "Final rotation",
+          "min": -60,
+          "max": 60,
+          "step": 2,
+          "default": -12
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Fruit product slider",
+      "blocks": [
+        {
+          "type": "product_card",
+          "settings": {
+            "card_background": "#D76D63"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "card_background": "#547BA5"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "card_background": "#765A97"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "card_background": "#C19739"
+          }
+        },
+        {
+          "type": "product_card",
+          "settings": {
+            "card_background": "#48886F"
+          }
+        }
+      ]
+    }
+  ],
+  "class": "fruit-product-slider-section"
+}
+{% endschema %}

@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Posição · Tela cheia",
+    "spin": "360° · Animação",
     "viewport_height": "Altura no desktop · Tela cheia",
     "viewport_mobile": "Altura no celular · Tela cheia",
     "glow_size": "Sombra · Largura",

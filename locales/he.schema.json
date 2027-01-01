@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "מיקום · מסך מלא",
+    "spin": "360° · אנימציה",
     "viewport_height": "גובה במחשב שולחני · מסך מלא",
     "viewport_mobile": "גובה בנייד · מסך מלא",
     "glow_size": "צל · רוחב",

@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "Asukoht · Täisekraan",
+    "spin": "360° · Animatsioon",
     "viewport_height": "Töölaua kõrgus · Täisekraan",
     "viewport_mobile": "Mobiilikõrgus · Täisekraan",
     "glow_size": "Vari · Laius",

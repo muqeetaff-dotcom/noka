@@ -9,6 +9,8 @@
  */
 {
   "floating_hero": {
+    "full_hero_position": "位置 · 全螢幕",
+    "spin": "360° · 動畫",
     "viewport_height": "電腦版高度 · 全螢幕",
     "viewport_mobile": "行動版高度 · 全螢幕",
     "glow_size": "陰影顏色 · 寬度",
